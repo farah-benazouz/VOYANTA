@@ -77,10 +77,17 @@ class OffreVoyage
     #[ORM\OneToMany(targetEntity: Favori::class, mappedBy: 'offreVoyage', orphanRemoval: true)]
     private Collection $favoris;
 
+    /**
+     * @var Collection<int, Avis>
+     */
+    #[ORM\OneToMany(targetEntity: Avis::class, mappedBy: 'offreVoyage', orphanRemoval: true)]
+    private Collection $avis;
+
     public function __construct()
     {
         $this->reservations = new ArrayCollection();
         $this->favoris = new ArrayCollection();
+        $this->avis = new ArrayCollection();
     }
 
     public function __toString(): string
@@ -256,6 +263,36 @@ class OffreVoyage
         if ($this->favoris->removeElement($favori)) {
             if ($favori->getOffreVoyage() === $this) {
                 $favori->setOffreVoyage(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Avis>
+     */
+    public function getAvis(): Collection
+    {
+        return $this->avis;
+    }
+
+    public function addAvis(Avis $avis): static
+    {
+        if (!$this->avis->contains($avis)) {
+            $this->avis->add($avis);
+            $avis->setOffreVoyage($this);
+        }
+
+        return $this;
+    }
+
+    public function removeAvis(Avis $avis): static
+    {
+        // orphanRemoval : l'avis retiré sera supprimé de la base au prochain flush.
+        if ($this->avis->removeElement($avis)) {
+            if ($avis->getOffreVoyage() === $this) {
+                $avis->setOffreVoyage(null);
             }
         }
 
