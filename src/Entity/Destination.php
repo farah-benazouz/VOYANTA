@@ -113,17 +113,8 @@ class Destination
         return $this;
     }
 
-    public function removeOffre(OffreVoyage $offre): static
-    {
-        if ($this->offres->removeElement($offre)) {
-            // set the owning side to null (unless already changed)
-            if ($offre->getDestination() === $this) {
-                $offre->setDestination(null);
-            }
-        }
-
-        return $this;
-    }
+    // Pas de removeOffre() : destination est obligatoire sur OffreVoyage.
+    // Pour retirer une offre, la supprimer ($em->remove()) ou la rattacher à une autre destination.
 
     public function getVille(): ?string
     {

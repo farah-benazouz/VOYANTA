@@ -96,16 +96,8 @@ class Voyageur extends Utilisateur
         return $this;
     }
 
-    public function removeReservation(Reservation $reservation): static
-    {
-        if ($this->reservations->removeElement($reservation)) {
-            if ($reservation->getVoyageur() === $this) {
-                $reservation->setVoyageur(null);
-            }
-        }
-
-        return $this;
-    }
+    // Pas de removeReservation() : voyageur est obligatoire sur Reservation.
+    // Une réservation s'annule (statut ANNULEE), elle n'est pas détachée de son voyageur.
 
     /**
      * @return Collection<int, Favori>

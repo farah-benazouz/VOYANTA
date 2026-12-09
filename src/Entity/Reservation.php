@@ -105,7 +105,7 @@ class Reservation
         return $this->offreVoyage;
     }
 
-    public function setOffreVoyage(?OffreVoyage $offreVoyage): static
+    public function setOffreVoyage(OffreVoyage $offreVoyage): static
     {
         $this->offreVoyage = $offreVoyage;
         return $this;
@@ -116,7 +116,7 @@ class Reservation
         return $this->voyageur;
     }
 
-    public function setVoyageur(?Voyageur $voyageur): static
+    public function setVoyageur(Voyageur $voyageur): static
     {
         $this->voyageur = $voyageur;
         return $this;

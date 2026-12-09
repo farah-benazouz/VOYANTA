@@ -228,16 +228,8 @@ class OffreVoyage
         return $this;
     }
 
-    public function removeReservation(Reservation $reservation): static
-    {
-        if ($this->reservations->removeElement($reservation)) {
-            if ($reservation->getOffreVoyage() === $this) {
-                $reservation->setOffreVoyage(null);
-            }
-        }
-
-        return $this;
-    }
+    // Pas de removeReservation() : offreVoyage est obligatoire sur Reservation.
+    // Une réservation s'annule (statut ANNULEE), elle n'est pas détachée de son offre.
 
     /**
      * @return Collection<int, Favori>
