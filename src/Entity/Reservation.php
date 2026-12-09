@@ -41,6 +41,10 @@ class Reservation
     #[ORM\JoinColumn(nullable: false)]
     private ?Voyageur $voyageur = null;
 
+    // 0..1 : null tant que la réservation n'est pas payée.
+    #[ORM\OneToOne(mappedBy: 'reservation')]
+    private ?Paiement $paiement = null;
+
     public function __construct()
     {
         $this->dateReservation = new \DateTimeImmutable();
@@ -115,6 +119,22 @@ class Reservation
     public function setVoyageur(?Voyageur $voyageur): static
     {
         $this->voyageur = $voyageur;
+        return $this;
+    }
+
+    public function getPaiement(): ?Paiement
+    {
+        return $this->paiement;
+    }
+
+    public function setPaiement(Paiement $paiement): static
+    {
+        // Maintient le côté propriétaire (Paiement) cohérent.
+        if ($paiement->getReservation() !== $this) {
+            $paiement->setReservation($this);
+        }
+
+        $this->paiement = $paiement;
         return $this;
     }
 }
