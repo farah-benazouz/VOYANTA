@@ -10,12 +10,22 @@ use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Validator\Constraints as Assert;
 
+/**
+ * Classe mère abstraite : on ne crée jamais un "Utilisateur" directement,
+ * seulement un Voyageur ou un Administrateur.
+ *
+ * Héritage SINGLE_TABLE : tous les comptes sont dans la table "utilisateur",
+ * la colonne "type" (discriminateur) indique la sous-classe.
+ */
 #[ORM\Entity(repositoryClass: UtilisateurRepository::class)]
 #[ORM\Table(name: 'utilisateur')]
 #[ORM\UniqueConstraint(name: 'UNIQ_UTILISATEUR_EMAIL', columns: ['email'])]
+#[ORM\InheritanceType('SINGLE_TABLE')]
+#[ORM\DiscriminatorColumn(name: 'type', type: 'string', length: 20)]
+#[ORM\DiscriminatorMap(['voyageur' => Voyageur::class, 'administrateur' => Administrateur::class])]
 #[ORM\HasLifecycleCallbacks]
-#[UniqueEntity(fields: ['email'], message: 'Un compte existe déjà avec cette adresse email.')]
-class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
+#[UniqueEntity(fields: ['email'], entityClass: Utilisateur::class, message: 'Un compte existe déjà avec cette adresse email.')]
+abstract class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -50,8 +60,9 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $photoProfil = null;
 
+    // Fixé une seule fois par le constructeur de la sous-classe : aucun setter public.
     #[ORM\Column(enumType: Role::class)]
-    private Role $role = Role::VOYAGEUR;
+    private Role $role;
 
     #[ORM\Column]
     private ?\DateTimeImmutable $dateInscription = null;
@@ -62,19 +73,49 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column]
     private ?\DateTimeImmutable $updatedAt = null;
 
-    public function __construct()
+    protected function __construct(Role $role)
     {
         $now = new \DateTimeImmutable();
 
+        $this->role = $role;
         $this->dateInscription = $now;
         $this->createdAt = $now;
         $this->updatedAt = $now;
+
+        $this->verifierCoherenceRole();
+    }
+
+    /**
+     * Rôle (enum UML) qui correspond obligatoirement à la sous-classe.
+     */
+    abstract public static function roleAttendu(): Role;
+
+    #[ORM\PrePersist]
+    public function onPrePersist(): void
+    {
+        $this->verifierCoherenceRole();
     }
 
     #[ORM\PreUpdate]
     public function onPreUpdate(): void
     {
+        $this->verifierCoherenceRole();
         $this->updatedAt = new \DateTimeImmutable();
+    }
+
+    /**
+     * Garde-fou : le champ role doit toujours correspondre au type Doctrine.
+     */
+    private function verifierCoherenceRole(): void
+    {
+        if ($this->role !== static::roleAttendu()) {
+            throw new \LogicException(sprintf(
+                'Incohérence : %s doit avoir le rôle %s, %s trouvé.',
+                static::class,
+                static::roleAttendu()->value,
+                $this->role->value,
+            ));
+        }
     }
 
     // ---- Symfony Security ----
@@ -187,12 +228,6 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     public function getRole(): Role
     {
         return $this->role;
-    }
-
-    public function setRole(Role $role): static
-    {
-        $this->role = $role;
-        return $this;
     }
 
     public function getDateInscription(): ?\DateTimeImmutable
