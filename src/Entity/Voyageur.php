@@ -3,6 +3,8 @@
 namespace App\Entity;
 
 use App\Enum\Role;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
@@ -23,9 +25,16 @@ class Voyageur extends Utilisateur
     #[Assert\LessThan(100000000, message: 'Le budget est trop élevé.')]
     private ?string $budgetMax = null;
 
+    /**
+     * @var Collection<int, Reservation>
+     */
+    #[ORM\OneToMany(targetEntity: Reservation::class, mappedBy: 'voyageur')]
+    private Collection $reservations;
+
     public function __construct()
     {
         parent::__construct(self::roleAttendu());
+        $this->reservations = new ArrayCollection();
     }
 
     public static function roleAttendu(): Role
@@ -52,6 +61,35 @@ class Voyageur extends Utilisateur
     public function setBudgetMax(?string $budgetMax): static
     {
         $this->budgetMax = $budgetMax;
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Reservation>
+     */
+    public function getReservations(): Collection
+    {
+        return $this->reservations;
+    }
+
+    public function addReservation(Reservation $reservation): static
+    {
+        if (!$this->reservations->contains($reservation)) {
+            $this->reservations->add($reservation);
+            $reservation->setVoyageur($this);
+        }
+
+        return $this;
+    }
+
+    public function removeReservation(Reservation $reservation): static
+    {
+        if ($this->reservations->removeElement($reservation)) {
+            if ($reservation->getVoyageur() === $this) {
+                $reservation->setVoyageur(null);
+            }
+        }
+
         return $this;
     }
 }

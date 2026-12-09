@@ -2,8 +2,11 @@
 
 namespace App\Entity;
 
+use App\Enum\StatutReservation;
 use App\Repository\ReservationRepository;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: ReservationRepository::class)]
 class Reservation
@@ -15,6 +18,33 @@ class Reservation
 
     #[ORM\Column]
     private ?\DateTimeImmutable $dateReservation = null;
+
+    #[ORM\Column(enumType: StatutReservation::class)]
+    private StatutReservation $statut = StatutReservation::EN_ATTENTE;
+
+    #[ORM\Column]
+    #[Assert\NotNull(message: 'Le nombre de voyageurs est obligatoire.')]
+    #[Assert\Positive(message: 'Il faut au moins 1 voyageur.')]
+    #[Assert\LessThanOrEqual(50, message: 'Maximum 50 voyageurs par réservation.')]
+    private ?int $nombreVoyageurs = null;
+
+    // Calculé côté serveur (prix de l'offre x nombreVoyageurs) : jamais saisi dans un formulaire.
+    #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2)]
+    #[Assert\PositiveOrZero]
+    private ?string $montantTotal = null;
+
+    #[ORM\ManyToOne(inversedBy: 'reservations')]
+    #[ORM\JoinColumn(nullable: false)]
+    private ?OffreVoyage $offreVoyage = null;
+
+    #[ORM\ManyToOne(inversedBy: 'reservations')]
+    #[ORM\JoinColumn(nullable: false)]
+    private ?Voyageur $voyageur = null;
+
+    public function __construct()
+    {
+        $this->dateReservation = new \DateTimeImmutable();
+    }
 
     public function getId(): ?int
     {
@@ -30,6 +60,61 @@ class Reservation
     {
         $this->dateReservation = $dateReservation;
 
+        return $this;
+    }
+
+    public function getStatut(): StatutReservation
+    {
+        return $this->statut;
+    }
+
+    public function setStatut(StatutReservation $statut): static
+    {
+        $this->statut = $statut;
+        return $this;
+    }
+
+    public function getNombreVoyageurs(): ?int
+    {
+        return $this->nombreVoyageurs;
+    }
+
+    public function setNombreVoyageurs(?int $nombreVoyageurs): static
+    {
+        $this->nombreVoyageurs = $nombreVoyageurs;
+        return $this;
+    }
+
+    public function getMontantTotal(): ?string
+    {
+        return $this->montantTotal;
+    }
+
+    public function setMontantTotal(string $montantTotal): static
+    {
+        $this->montantTotal = $montantTotal;
+        return $this;
+    }
+
+    public function getOffreVoyage(): ?OffreVoyage
+    {
+        return $this->offreVoyage;
+    }
+
+    public function setOffreVoyage(?OffreVoyage $offreVoyage): static
+    {
+        $this->offreVoyage = $offreVoyage;
+        return $this;
+    }
+
+    public function getVoyageur(): ?Voyageur
+    {
+        return $this->voyageur;
+    }
+
+    public function setVoyageur(?Voyageur $voyageur): static
+    {
+        $this->voyageur = $voyageur;
         return $this;
     }
 }

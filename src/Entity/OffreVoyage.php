@@ -3,6 +3,8 @@
 namespace App\Entity;
 
 use App\Repository\OffreVoyageRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
@@ -62,6 +64,17 @@ class OffreVoyage
     #[ORM\JoinColumn(nullable: false)]
     #[Assert\NotNull(message: 'La destination est obligatoire.')]
     private ?Destination $destination = null;
+
+    /**
+     * @var Collection<int, Reservation>
+     */
+    #[ORM\OneToMany(targetEntity: Reservation::class, mappedBy: 'offreVoyage')]
+    private Collection $reservations;
+
+    public function __construct()
+    {
+        $this->reservations = new ArrayCollection();
+    }
 
     public function __toString(): string
     {
@@ -180,6 +193,35 @@ class OffreVoyage
     public function setDestination(?Destination $destination): static
     {
         $this->destination = $destination;
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Reservation>
+     */
+    public function getReservations(): Collection
+    {
+        return $this->reservations;
+    }
+
+    public function addReservation(Reservation $reservation): static
+    {
+        if (!$this->reservations->contains($reservation)) {
+            $this->reservations->add($reservation);
+            $reservation->setOffreVoyage($this);
+        }
+
+        return $this;
+    }
+
+    public function removeReservation(Reservation $reservation): static
+    {
+        if ($this->reservations->removeElement($reservation)) {
+            if ($reservation->getOffreVoyage() === $this) {
+                $reservation->setOffreVoyage(null);
+            }
+        }
+
         return $this;
     }
 }
