@@ -71,9 +71,16 @@ class OffreVoyage
     #[ORM\OneToMany(targetEntity: Reservation::class, mappedBy: 'offreVoyage')]
     private Collection $reservations;
 
+    /**
+     * @var Collection<int, Favori>
+     */
+    #[ORM\OneToMany(targetEntity: Favori::class, mappedBy: 'offreVoyage', orphanRemoval: true)]
+    private Collection $favoris;
+
     public function __construct()
     {
         $this->reservations = new ArrayCollection();
+        $this->favoris = new ArrayCollection();
     }
 
     public function __toString(): string
@@ -219,6 +226,36 @@ class OffreVoyage
         if ($this->reservations->removeElement($reservation)) {
             if ($reservation->getOffreVoyage() === $this) {
                 $reservation->setOffreVoyage(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Favori>
+     */
+    public function getFavoris(): Collection
+    {
+        return $this->favoris;
+    }
+
+    public function addFavori(Favori $favori): static
+    {
+        if (!$this->favoris->contains($favori)) {
+            $this->favoris->add($favori);
+            $favori->setOffreVoyage($this);
+        }
+
+        return $this;
+    }
+
+    public function removeFavori(Favori $favori): static
+    {
+        // orphanRemoval : le favori retiré sera supprimé de la base au prochain flush.
+        if ($this->favoris->removeElement($favori)) {
+            if ($favori->getOffreVoyage() === $this) {
+                $favori->setOffreVoyage(null);
             }
         }
 

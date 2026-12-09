@@ -31,10 +31,17 @@ class Voyageur extends Utilisateur
     #[ORM\OneToMany(targetEntity: Reservation::class, mappedBy: 'voyageur')]
     private Collection $reservations;
 
+    /**
+     * @var Collection<int, Favori>
+     */
+    #[ORM\OneToMany(targetEntity: Favori::class, mappedBy: 'voyageur', orphanRemoval: true)]
+    private Collection $favoris;
+
     public function __construct()
     {
         parent::__construct(self::roleAttendu());
         $this->reservations = new ArrayCollection();
+        $this->favoris = new ArrayCollection();
     }
 
     public static function roleAttendu(): Role
@@ -87,6 +94,36 @@ class Voyageur extends Utilisateur
         if ($this->reservations->removeElement($reservation)) {
             if ($reservation->getVoyageur() === $this) {
                 $reservation->setVoyageur(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Favori>
+     */
+    public function getFavoris(): Collection
+    {
+        return $this->favoris;
+    }
+
+    public function addFavori(Favori $favori): static
+    {
+        if (!$this->favoris->contains($favori)) {
+            $this->favoris->add($favori);
+            $favori->setVoyageur($this);
+        }
+
+        return $this;
+    }
+
+    public function removeFavori(Favori $favori): static
+    {
+        // orphanRemoval : le favori retiré sera supprimé de la base au prochain flush.
+        if ($this->favoris->removeElement($favori)) {
+            if ($favori->getVoyageur() === $this) {
+                $favori->setVoyageur(null);
             }
         }
 
