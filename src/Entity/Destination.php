@@ -7,6 +7,7 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: DestinationRepository::class)]
 class Destination
@@ -17,9 +18,13 @@ class Destination
     private ?int $id = null;
 
     #[ORM\Column(length: 255)]
+    #[Assert\NotBlank(message: 'Le nom est obligatoire.')]
+    #[Assert\Length(max: 255)]
     private ?string $nom = null;
 
     #[ORM\Column(length: 255)]
+    #[Assert\NotBlank(message: 'Le pays est obligatoire.')]
+    #[Assert\Length(max: 255)]
     private ?string $pays = null;
 
     /**
@@ -29,23 +34,36 @@ class Destination
     private Collection $offres;
 
     #[ORM\Column(length: 100)]
+    #[Assert\NotBlank(message: 'La ville est obligatoire.')]
+    #[Assert\Length(max: 100)]
     private ?string $ville = null;
 
     #[ORM\Column(length: 100)]
+    #[Assert\NotBlank(message: 'La catégorie est obligatoire.')]
+    #[Assert\Length(max: 100)]
     private ?string $categorie = null;
 
     #[ORM\Column(length: 255, nullable: true)]
-    private ?string $loacalisation = null;
+    #[Assert\Length(max: 255)]
+    private ?string $localisation = null;
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
+    #[Assert\Length(max: 5000)]
     private ?string $description = null;
 
+    // Calculée par un service à partir des avis approuvés : ne jamais la mettre dans un formulaire.
     #[ORM\Column(nullable: true)]
+    #[Assert\Range(min: 0, max: 5)]
     private ?float $noteMoyenne = null;
 
     public function __construct()
     {
         $this->offres = new ArrayCollection();
+    }
+
+    public function __toString(): string
+    {
+        return (string) $this->nom;
     }
 
     public function getId(): ?int
@@ -131,14 +149,14 @@ class Destination
         return $this;
     }
 
-    public function getLoacalisation(): ?string
+    public function getLocalisation(): ?string
     {
-        return $this->loacalisation;
+        return $this->localisation;
     }
 
-    public function setLoacalisation(?string $loacalisation): static
+    public function setLocalisation(?string $localisation): static
     {
-        $this->loacalisation = $loacalisation;
+        $this->localisation = $localisation;
 
         return $this;
     }

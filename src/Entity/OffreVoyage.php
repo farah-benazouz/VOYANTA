@@ -5,6 +5,7 @@ namespace App\Entity;
 use App\Repository\OffreVoyageRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: OffreVoyageRepository::class)]
 class OffreVoyage
@@ -15,35 +16,57 @@ class OffreVoyage
     private ?int $id = null;
 
     #[ORM\Column(length: 255)]
+    #[Assert\NotBlank(message: 'Le titre est obligatoire.')]
+    #[Assert\Length(max: 255)]
     private ?string $titre = null;
 
     #[ORM\Column(length: 255)]
+    #[Assert\NotBlank(message: 'Le type est obligatoire.')]
+    #[Assert\Length(max: 255)]
     private ?string $type = null;
 
     #[ORM\Column(length: 50)]
+    #[Assert\NotBlank(message: 'Le statut est obligatoire.')]
+    #[Assert\Length(max: 50)]
     private ?string $statut = null;
 
     #[ORM\Column(type: Types::TEXT)]
+    #[Assert\NotBlank(message: 'La description est obligatoire.')]
+    #[Assert\Length(max: 5000)]
     private ?string $description = null;
 
     #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2)]
+    #[Assert\NotBlank(message: 'Le prix est obligatoire.')]
+    #[Assert\Positive(message: 'Le prix doit être supérieur à 0.')]
+    #[Assert\LessThan(100000000, message: 'Le prix est trop élevé.')]
     private ?string $prix = null;
 
-    #[ORM\Column(type: Types::DATE_MUTABLE)]
-    private ?\DateTime $dateDepart = null;
+    #[ORM\Column(type: Types::DATE_IMMUTABLE)]
+    #[Assert\NotNull(message: 'La date de départ est obligatoire.')]
+    private ?\DateTimeImmutable $dateDepart = null;
 
-    #[ORM\Column(type: Types::DATE_MUTABLE)]
-    private ?\DateTime $dateRetour = null;
+    #[ORM\Column(type: Types::DATE_IMMUTABLE)]
+    #[Assert\NotNull(message: 'La date de retour est obligatoire.')]
+    #[Assert\GreaterThan(propertyPath: 'dateDepart', message: 'La date de retour doit être après la date de départ.')]
+    private ?\DateTimeImmutable $dateRetour = null;
 
     #[ORM\Column]
-    private ?bool $disponibilite = null;
+    private ?bool $disponibilite = true;
 
     #[ORM\Column]
+    #[Assert\NotNull(message: 'Le nombre de places est obligatoire.')]
+    #[Assert\PositiveOrZero(message: 'Le nombre de places ne peut pas être négatif.')]
     private ?int $placesDisponibles = null;
 
     #[ORM\ManyToOne(inversedBy: 'offres')]
     #[ORM\JoinColumn(nullable: false)]
+    #[Assert\NotNull(message: 'La destination est obligatoire.')]
     private ?Destination $destination = null;
+
+    public function __toString(): string
+    {
+        return (string) $this->titre;
+    }
 
     public function getId(): ?int
     {
@@ -105,23 +128,23 @@ class OffreVoyage
         return $this;
     }
 
-    public function getDateDepart(): ?\DateTime
+    public function getDateDepart(): ?\DateTimeImmutable
     {
         return $this->dateDepart;
     }
 
-    public function setDateDepart(\DateTime $dateDepart): static
+    public function setDateDepart(\DateTimeImmutable $dateDepart): static
     {
         $this->dateDepart = $dateDepart;
         return $this;
     }
 
-    public function getDateRetour(): ?\DateTime
+    public function getDateRetour(): ?\DateTimeImmutable
     {
         return $this->dateRetour;
     }
 
-    public function setDateRetour(\DateTime $dateRetour): static
+    public function setDateRetour(\DateTimeImmutable $dateRetour): static
     {
         $this->dateRetour = $dateRetour;
         return $this;

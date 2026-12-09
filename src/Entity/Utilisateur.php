@@ -5,11 +5,17 @@ namespace App\Entity;
 use App\Enum\Role;
 use App\Repository\UtilisateurRepository;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
+use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
+use Symfony\Component\Security\Core\User\UserInterface;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: UtilisateurRepository::class)]
 #[ORM\Table(name: 'utilisateur')]
 #[ORM\UniqueConstraint(name: 'UNIQ_UTILISATEUR_EMAIL', columns: ['email'])]
-class Utilisateur
+#[ORM\HasLifecycleCallbacks]
+#[UniqueEntity(fields: ['email'], message: 'Un compte existe déjà avec cette adresse email.')]
+class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -17,18 +23,28 @@ class Utilisateur
     private ?int $id = null;
 
     #[ORM\Column(length: 255)]
+    #[Assert\NotBlank(message: 'Le nom est obligatoire.')]
+    #[Assert\Length(max: 255)]
     private ?string $nom = null;
 
     #[ORM\Column(length: 255)]
+    #[Assert\NotBlank(message: 'Le prénom est obligatoire.')]
+    #[Assert\Length(max: 255)]
     private ?string $prenom = null;
 
     #[ORM\Column(length: 180)]
+    #[Assert\NotBlank(message: 'L\'email est obligatoire.')]
+    #[Assert\Email(message: 'L\'adresse email n\'est pas valide.')]
+    #[Assert\Length(max: 180)]
     private ?string $email = null;
 
+    // Mot de passe HASHÉ uniquement. Le mot de passe en clair est validé dans le formulaire.
     #[ORM\Column(length: 255)]
     private ?string $motDePasse = null;
 
     #[ORM\Column(length: 20, nullable: true)]
+    #[Assert\Length(max: 20)]
+    #[Assert\Regex(pattern: '/^\+?[0-9 .\-]{6,20}$/', message: 'Le numéro de téléphone n\'est pas valide.')]
     private ?string $telephone = null;
 
     #[ORM\Column(length: 255, nullable: true)]
@@ -53,6 +69,48 @@ class Utilisateur
         $this->dateInscription = $now;
         $this->createdAt = $now;
         $this->updatedAt = $now;
+    }
+
+    #[ORM\PreUpdate]
+    public function onPreUpdate(): void
+    {
+        $this->updatedAt = new \DateTimeImmutable();
+    }
+
+    // ---- Symfony Security ----
+
+    public function getUserIdentifier(): string
+    {
+        return (string) $this->email;
+    }
+
+    /**
+     * Convertit l'enum Role (UML) en rôles Symfony.
+     *
+     * @return list<string>
+     */
+    public function getRoles(): array
+    {
+        $roles = ['ROLE_USER'];
+
+        $roles[] = match ($this->role) {
+            Role::ADMINISTRATEUR => 'ROLE_ADMINISTRATEUR',
+            Role::VOYAGEUR => 'ROLE_VOYAGEUR',
+            Role::VISITEUR => 'ROLE_VISITEUR',
+        };
+
+        return array_values(array_unique($roles));
+    }
+
+    public function getPassword(): ?string
+    {
+        return $this->motDePasse;
+    }
+
+    #[\Deprecated]
+    public function eraseCredentials(): void
+    {
+        // Aucune donnée sensible temporaire stockée sur l'entité.
     }
 
     public function getId(): ?int
