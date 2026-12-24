@@ -1,11 +1,11 @@
 @startuml diagramme-classes
+
 ' Diagramme de classes de Voyanta, établi à partir des entités Doctrine (src/Entity) et des énumérations (src/Enum).
 ' Héritage Doctrine SINGLE_TABLE : table « utilisateur », colonne discriminante « type » (voyageur, administrateur).
 
 title Voyanta - Diagramme de classes
 
 skinparam classAttributeIconSize 0
-skinparam linetype ortho
 hide empty members
 
 abstract class Utilisateur {
@@ -25,7 +25,7 @@ abstract class Utilisateur {
 
 class Voyageur {
   - preferences : string [0..1]
-  - budgetMax : decimal(10,2) [0..1]
+  - budgetMax : decimal [0..1]
 }
 
 class Administrateur {
@@ -49,7 +49,7 @@ class OffreVoyage {
   - titre : string
   - type : string
   - description : string
-  - prix : decimal(10,2)
+  - prix : decimal
   - dateDepart : date
   - dateRetour : date
   - placesDisponibles : int
@@ -65,14 +65,14 @@ class Reservation {
   - id : int
   - dateReservation : DateTimeImmutable
   - nombreVoyageurs : int
-  - montantTotal : decimal(10,2)
+  - montantTotal : decimal
   - statut : StatutReservation
   + detacherAvis() : Reservation
 }
 
 class Paiement {
   - id : int
-  - montant : decimal(10,2)
+  - montant : decimal
   - modePaiement : ModePaiement
   - statut : StatutPaiement
   - datePaiement : DateTimeImmutable [0..1]
