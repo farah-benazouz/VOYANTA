@@ -127,20 +127,18 @@ abstract class Utilisateur implements UserInterface, PasswordAuthenticatedUserIn
 
     /**
      * Convertit l'enum Role (UML) en rôles Symfony.
+     * Voyageur : ROLE_USER + ROLE_VOYAGEUR. Administrateur : ROLE_USER + ROLE_ADMIN.
+     * VISITEUR existe dans le diagramme mais aucun compte ne le porte (visiteur = non connecté).
      *
      * @return list<string>
      */
     public function getRoles(): array
     {
-        $roles = ['ROLE_USER'];
-
-        $roles[] = match ($this->role) {
-            Role::ADMINISTRATEUR => 'ROLE_ADMINISTRATEUR',
-            Role::VOYAGEUR => 'ROLE_VOYAGEUR',
-            Role::VISITEUR => 'ROLE_VISITEUR',
+        return match ($this->role) {
+            Role::VOYAGEUR => ['ROLE_USER', 'ROLE_VOYAGEUR'],
+            Role::ADMINISTRATEUR => ['ROLE_USER', 'ROLE_ADMIN'],
+            Role::VISITEUR => throw new \LogicException('Aucun compte ne peut avoir le rôle VISITEUR.'),
         };
-
-        return array_values(array_unique($roles));
     }
 
     public function getPassword(): ?string

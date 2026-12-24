@@ -5,16 +5,18 @@ namespace App\Entity;
 use App\Enum\ModePaiement;
 use App\Enum\StatutPaiement;
 use App\Repository\PaiementRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
+use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 /**
- * Paiement SIMULÉ d'une réservation.
+ * Paiement SIMULÉ d'une ou plusieurs réservations du même voyageur.
  * Aucune donnée bancaire (numéro de carte, IBAN...) n'est stockée.
  *
- * Côté propriétaire du OneToOne : la colonne reservation_id est non nulle et unique,
- * donc une réservation a au plus un paiement (Reservation 1 — 0..1 Paiement).
+ * Une réservation a 0 ou 1 paiement : la clé étrangère paiement_id (nullable) est portée par Reservation.
  */
 #[ORM\Entity(repositoryClass: PaiementRepository::class)]
 class Paiement
@@ -24,7 +26,7 @@ class Paiement
     #[ORM\Column]
     private ?int $id = null;
 
-    // Recopié côté serveur depuis Reservation::montantTotal : jamais saisi dans un formulaire.
+    // Somme des montants des réservations, calculée côté serveur : jamais saisie dans un formulaire.
     #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2)]
     #[Assert\PositiveOrZero]
     private ?string $montant = null;
@@ -36,16 +38,21 @@ class Paiement
     #[ORM\Column(enumType: StatutPaiement::class)]
     private StatutPaiement $statut = StatutPaiement::EN_ATTENTE;
 
-    #[ORM\Column]
+    // Rempli uniquement quand le paiement réussit (statut PAYE).
+    #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $datePaiement = null;
 
-    #[ORM\OneToOne(inversedBy: 'paiement')]
-    #[ORM\JoinColumn(nullable: false)]
-    private ?Reservation $reservation = null;
+    /**
+     * Pas de cascade : supprimer un paiement ne supprime jamais de réservation.
+     *
+     * @var Collection<int, Reservation>
+     */
+    #[ORM\OneToMany(targetEntity: Reservation::class, mappedBy: 'paiement')]
+    private Collection $reservations;
 
     public function __construct()
     {
-        $this->datePaiement = new \DateTimeImmutable();
+        $this->reservations = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -91,20 +98,71 @@ class Paiement
         return $this->datePaiement;
     }
 
-    public function setDatePaiement(\DateTimeImmutable $datePaiement): static
+    public function setDatePaiement(?\DateTimeImmutable $datePaiement): static
     {
         $this->datePaiement = $datePaiement;
         return $this;
     }
 
-    public function getReservation(): ?Reservation
+    /**
+     * @return Collection<int, Reservation>
+     */
+    public function getReservations(): Collection
     {
-        return $this->reservation;
+        return $this->reservations;
     }
 
-    public function setReservation(Reservation $reservation): static
+    public function addReservation(Reservation $reservation): static
     {
-        $this->reservation = $reservation;
+        if (!$this->reservations->contains($reservation)) {
+            $this->reservations->add($reservation);
+            $reservation->setPaiement($this);
+        }
+
         return $this;
+    }
+
+    public function removeReservation(Reservation $reservation): static
+    {
+        if ($this->reservations->removeElement($reservation)) {
+            if ($reservation->getPaiement() === $this) {
+                $reservation->setPaiement(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * Voyageur commun à toutes les réservations du paiement.
+     */
+    public function getVoyageur(): ?Voyageur
+    {
+        $premiere = $this->reservations->first();
+
+        return $premiere instanceof Reservation ? $premiere->getVoyageur() : null;
+    }
+
+    #[Assert\Callback]
+    public function validerReservations(ExecutionContextInterface $context): void
+    {
+        if ($this->reservations->isEmpty()) {
+            $context->buildViolation('Un paiement doit couvrir au moins une réservation.')
+                ->atPath('reservations')
+                ->addViolation();
+
+            return;
+        }
+
+        $voyageur = $this->getVoyageur();
+        foreach ($this->reservations as $reservation) {
+            if ($reservation->getVoyageur() !== $voyageur) {
+                $context->buildViolation('Toutes les réservations d\'un paiement doivent appartenir au même voyageur.')
+                    ->atPath('reservations')
+                    ->addViolation();
+
+                return;
+            }
+        }
     }
 }

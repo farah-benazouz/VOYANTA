@@ -2,6 +2,7 @@
 
 namespace App\Entity;
 
+use App\Enum\StatutOffre;
 use App\Repository\OffreVoyageRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -27,10 +28,13 @@ class OffreVoyage
     #[Assert\Length(max: 255)]
     private ?string $type = null;
 
-    #[ORM\Column(length: 50)]
-    #[Assert\NotBlank(message: 'Le statut est obligatoire.')]
-    #[Assert\Length(max: 50)]
-    private ?string $statut = null;
+    #[ORM\Column(length: 20, enumType: StatutOffre::class)]
+    private StatutOffre $statut = StatutOffre::BROUILLON;
+
+    // Si vide, l'affichage utilise l'image principale de la destination (voir getImageAffichee()).
+    #[ORM\Column(length: 255, nullable: true)]
+    #[Assert\Length(max: 255)]
+    private ?string $image = null;
 
     #[ORM\Column(type: Types::TEXT)]
     #[Assert\NotBlank(message: 'La description est obligatoire.')]
@@ -77,17 +81,10 @@ class OffreVoyage
     #[ORM\OneToMany(targetEntity: Favori::class, mappedBy: 'offreVoyage', orphanRemoval: true)]
     private Collection $favoris;
 
-    /**
-     * @var Collection<int, Avis>
-     */
-    #[ORM\OneToMany(targetEntity: Avis::class, mappedBy: 'offreVoyage', orphanRemoval: true)]
-    private Collection $avis;
-
     public function __construct()
     {
         $this->reservations = new ArrayCollection();
         $this->favoris = new ArrayCollection();
-        $this->avis = new ArrayCollection();
     }
 
     public function __toString(): string
@@ -122,15 +119,50 @@ class OffreVoyage
         return $this;
     }
 
-    public function getStatut(): ?string
+    public function getStatut(): StatutOffre
     {
         return $this->statut;
     }
 
-    public function setStatut(string $statut): static
+    public function setStatut(StatutOffre $statut): static
     {
         $this->statut = $statut;
         return $this;
+    }
+
+    public function getImage(): ?string
+    {
+        return $this->image;
+    }
+
+    public function setImage(?string $image): static
+    {
+        $this->image = $image !== null && trim($image) !== '' ? trim($image) : null;
+        return $this;
+    }
+
+    /**
+     * Image à afficher : celle de l'offre, sinon l'image principale de sa destination.
+     */
+    public function getImageAffichee(): ?string
+    {
+        return $this->image ?? $this->destination?->getImagePrincipale();
+    }
+
+    /**
+     * RG12 : réservable seulement si publiée, disponible, avec des places, et départ dans le futur
+     * (au plus tôt le lendemain de $maintenant).
+     */
+    public function estReservable(?\DateTimeImmutable $maintenant = null): bool
+    {
+        $aujourdhui = ($maintenant ?? new \DateTimeImmutable())->setTime(0, 0);
+
+        return $this->statut === StatutOffre::PUBLIEE
+            && $this->disponibilite === true
+            && $this->placesDisponibles !== null
+            && $this->placesDisponibles > 0
+            && $this->dateDepart !== null
+            && $this->dateDepart->setTime(0, 0) > $aujourdhui;
     }
 
     public function getDescription(): ?string
@@ -261,33 +293,6 @@ class OffreVoyage
         return $this;
     }
 
-    /**
-     * @return Collection<int, Avis>
-     */
-    public function getAvis(): Collection
-    {
-        return $this->avis;
-    }
-
-    public function addAvis(Avis $avis): static
-    {
-        if (!$this->avis->contains($avis)) {
-            $this->avis->add($avis);
-            $avis->setOffreVoyage($this);
-        }
-
-        return $this;
-    }
-
-    public function removeAvis(Avis $avis): static
-    {
-        // orphanRemoval : l'avis retiré sera supprimé de la base au prochain flush.
-        if ($this->avis->removeElement($avis)) {
-            if ($avis->getOffreVoyage() === $this) {
-                $avis->setOffreVoyage(null);
-            }
-        }
-
-        return $this;
-    }
+    // Plus de collection avis : un avis est lié à une réservation (RG11),
+    // les avis d'une offre se lisent via ses réservations ou AvisRepository.
 }

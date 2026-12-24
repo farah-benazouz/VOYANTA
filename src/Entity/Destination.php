@@ -2,6 +2,7 @@
 
 namespace App\Entity;
 
+use App\Enum\CategorieDestination;
 use App\Repository\DestinationRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -38,10 +39,13 @@ class Destination
     #[Assert\Length(max: 100)]
     private ?string $ville = null;
 
-    #[ORM\Column(length: 100)]
-    #[Assert\NotBlank(message: 'La catégorie est obligatoire.')]
-    #[Assert\Length(max: 100)]
-    private ?string $categorie = null;
+    #[ORM\Column(length: 20, enumType: CategorieDestination::class)]
+    #[Assert\NotNull(message: 'La catégorie est obligatoire.')]
+    private ?CategorieDestination $categorie = null;
+
+    // Noms de fichiers séparés par ";" (ex. "image1.jpg;image2.jpg"). Passer par getImages()/setImages().
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $images = null;
 
     #[ORM\Column(length: 255, nullable: true)]
     #[Assert\Length(max: 255)]
@@ -128,16 +132,59 @@ class Destination
         return $this;
     }
 
-    public function getCategorie(): ?string
+    public function getCategorie(): ?CategorieDestination
     {
         return $this->categorie;
     }
 
-    public function setCategorie(string $categorie): static
+    public function setCategorie(?CategorieDestination $categorie): static
     {
         $this->categorie = $categorie;
 
         return $this;
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function getImages(): array
+    {
+        if ($this->images === null || trim($this->images) === '') {
+            return [];
+        }
+
+        return self::nettoyerImages(explode(';', $this->images));
+    }
+
+    /**
+     * @param array<string> $images
+     */
+    public function setImages(array $images): static
+    {
+        $images = self::nettoyerImages($images);
+        $this->images = $images === [] ? null : implode(';', $images);
+
+        return $this;
+    }
+
+    public function getImagePrincipale(): ?string
+    {
+        return $this->getImages()[0] ?? null;
+    }
+
+    /**
+     * Retire les espaces autour des noms et les entrées vides.
+     *
+     * @param array<string> $images
+     *
+     * @return list<string>
+     */
+    private static function nettoyerImages(array $images): array
+    {
+        return array_values(array_filter(
+            array_map('trim', $images),
+            static fn (string $image): bool => $image !== '',
+        ));
     }
 
     public function getLocalisation(): ?string

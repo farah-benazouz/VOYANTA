@@ -2,8 +2,9 @@
 services:
 ###> doctrine/doctrine-bundle ###
   database:
+    # Port hôte aléatoire, pour ne pas entrer en conflit avec le MySQL de XAMPP sur 3306.
     ports:
-      - "5432"
+      - "3306"
 ###< doctrine/doctrine-bundle ###
 
 ###> symfony/mailer ###

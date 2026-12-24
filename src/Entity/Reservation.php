@@ -41,9 +41,14 @@ class Reservation
     #[ORM\JoinColumn(nullable: false)]
     private ?Voyageur $voyageur = null;
 
-    // 0..1 : null tant que la réservation n'est pas payée.
-    #[ORM\OneToOne(mappedBy: 'reservation')]
+    // 0..1 : null tant que la réservation n'est pas payée. Un paiement peut couvrir plusieurs réservations.
+    #[ORM\ManyToOne(inversedBy: 'reservations')]
+    #[ORM\JoinColumn(nullable: true)]
     private ?Paiement $paiement = null;
+
+    // 0..1 : un seul avis par réservation (RG11).
+    #[ORM\OneToOne(mappedBy: 'reservation')]
+    private ?Avis $avis = null;
 
     public function __construct()
     {
@@ -127,14 +132,26 @@ class Reservation
         return $this->paiement;
     }
 
-    public function setPaiement(Paiement $paiement): static
+    public function setPaiement(?Paiement $paiement): static
     {
-        // Maintient le côté propriétaire (Paiement) cohérent.
-        if ($paiement->getReservation() !== $this) {
-            $paiement->setReservation($this);
+        $this->paiement = $paiement;
+        return $this;
+    }
+
+    public function getAvis(): ?Avis
+    {
+        return $this->avis;
+    }
+
+    public function setAvis(Avis $avis): static
+    {
+        $this->avis = $avis;
+
+        // Maintient le côté propriétaire (Avis) cohérent.
+        if ($avis->getReservation() !== $this) {
+            $avis->setReservation($this);
         }
 
-        $this->paiement = $paiement;
         return $this;
     }
 }

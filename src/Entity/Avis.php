@@ -9,13 +9,12 @@ use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**
- * Avis d'un voyageur sur une offre.
+ * Avis laissé sur une réservation admissible (RG11) : confirmée et voyage terminé.
+ * Un seul avis par réservation. Le voyageur et l'offre se lisent via la réservation.
  * Visible publiquement seulement après approbation par un administrateur.
- * Un seul avis par voyageur et par offre (évite de fausser la note moyenne).
  */
 #[ORM\Entity(repositoryClass: AvisRepository::class)]
-#[ORM\UniqueConstraint(name: 'UNIQ_AVIS_VOYAGEUR_OFFRE', columns: ['voyageur_id', 'offre_voyage_id'])]
-#[UniqueEntity(fields: ['voyageur', 'offreVoyage'], message: 'Vous avez déjà donné votre avis sur cette offre.')]
+#[UniqueEntity(fields: ['reservation'], message: 'Vous avez déjà donné votre avis sur cette réservation.')]
 class Avis
 {
     #[ORM\Id]
@@ -40,13 +39,11 @@ class Avis
     #[ORM\Column]
     private bool $approuve = false;
 
-    #[ORM\ManyToOne(inversedBy: 'avis')]
-    #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
-    private ?Voyageur $voyageur = null;
-
-    #[ORM\ManyToOne(inversedBy: 'avis')]
-    #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
-    private ?OffreVoyage $offreVoyage = null;
+    // OneToOne : la colonne reservation_id est non nulle et unique.
+    #[ORM\OneToOne(inversedBy: 'avis')]
+    #[ORM\JoinColumn(nullable: false)]
+    #[Assert\NotNull(message: 'La réservation est obligatoire.')]
+    private ?Reservation $reservation = null;
 
     public function __construct()
     {
@@ -102,25 +99,30 @@ class Avis
         return $this;
     }
 
-    public function getVoyageur(): ?Voyageur
+    public function getReservation(): ?Reservation
     {
-        return $this->voyageur;
+        return $this->reservation;
     }
 
-    public function setVoyageur(?Voyageur $voyageur): static
+    public function setReservation(Reservation $reservation): static
     {
-        $this->voyageur = $voyageur;
+        $this->reservation = $reservation;
+
+        // Maintient le côté inverse (Reservation::$avis) cohérent.
+        if ($reservation->getAvis() !== $this) {
+            $reservation->setAvis($this);
+        }
+
         return $this;
+    }
+
+    public function getVoyageur(): ?Voyageur
+    {
+        return $this->reservation?->getVoyageur();
     }
 
     public function getOffreVoyage(): ?OffreVoyage
     {
-        return $this->offreVoyage;
-    }
-
-    public function setOffreVoyage(?OffreVoyage $offreVoyage): static
-    {
-        $this->offreVoyage = $offreVoyage;
-        return $this;
+        return $this->reservation?->getOffreVoyage();
     }
 }

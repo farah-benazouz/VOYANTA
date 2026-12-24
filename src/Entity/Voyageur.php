@@ -37,18 +37,11 @@ class Voyageur extends Utilisateur
     #[ORM\OneToMany(targetEntity: Favori::class, mappedBy: 'voyageur', orphanRemoval: true)]
     private Collection $favoris;
 
-    /**
-     * @var Collection<int, Avis>
-     */
-    #[ORM\OneToMany(targetEntity: Avis::class, mappedBy: 'voyageur', orphanRemoval: true)]
-    private Collection $avis;
-
     public function __construct()
     {
         parent::__construct(self::roleAttendu());
         $this->reservations = new ArrayCollection();
         $this->favoris = new ArrayCollection();
-        $this->avis = new ArrayCollection();
     }
 
     public static function roleAttendu(): Role
@@ -129,33 +122,6 @@ class Voyageur extends Utilisateur
         return $this;
     }
 
-    /**
-     * @return Collection<int, Avis>
-     */
-    public function getAvis(): Collection
-    {
-        return $this->avis;
-    }
-
-    public function addAvis(Avis $avis): static
-    {
-        if (!$this->avis->contains($avis)) {
-            $this->avis->add($avis);
-            $avis->setVoyageur($this);
-        }
-
-        return $this;
-    }
-
-    public function removeAvis(Avis $avis): static
-    {
-        // orphanRemoval : l'avis retiré sera supprimé de la base au prochain flush.
-        if ($this->avis->removeElement($avis)) {
-            if ($avis->getVoyageur() === $this) {
-                $avis->setVoyageur(null);
-            }
-        }
-
-        return $this;
-    }
+    // Plus de collection avis : un avis est lié à une réservation (RG11),
+    // les avis d'un voyageur se lisent via ses réservations ou AvisRepository.
 }
