@@ -1,0 +1,11 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Erreur{% endblock %}
+
+{% block body %}
+    {% include 'components/_erreur.html.twig' with {
+        code: status_code,
+        titre: 'Une erreur est survenue',
+        message: 'Votre demande n\'a pas pu aboutir. Repartez de l\'accueil ou réessayez plus tard.',
+    } only %}
+{% endblock %}

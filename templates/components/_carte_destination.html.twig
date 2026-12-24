@@ -1,0 +1,22 @@
+{#
+    Carte de destination.
+    Paramètre : destination (Destination).
+#}
+{% import 'components/_macros.html.twig' as ui %}
+{% set url = ui.url_si_existe('app_destination_show', {id: destination.id}) %}
+<article class="vy-carte vy-carte-destination h-100">
+    <img src="{{ image_destination(destination) }}" class="vy-carte-image" alt="{{ destination.nom }}" loading="lazy" width="480" height="600">
+    <span class="position-absolute top-0 start-0 m-2 badge text-bg-dark vy-badge">{{ destination.categorie ? destination.categorie.label : '' }}</span>
+    <div class="vy-carte-legende">
+        <h3 class="h5 mb-0">
+            {% if url %}<a href="{{ url }}">{{ destination.nom }}</a>{% else %}{{ destination.nom }}{% endif %}
+        </h3>
+        <p class="small mb-0 opacity-75">{{ destination.ville }}, {{ destination.pays }}</p>
+        {% if destination.noteMoyenne is not null %}
+            <p class="small mb-0 mt-1" style="color: var(--vy-or-clair)">
+                <span aria-hidden="true">★</span> {{ destination.noteMoyenne|number_format(1, ',') }} / 5
+                <span class="visually-hidden">note moyenne</span>
+            </p>
+        {% endif %}
+    </div>
+</article>

@@ -1,0 +1,16 @@
+{#
+    Badge de statut pour StatutOffre, StatutReservation ou StatutPaiement.
+    Paramètre : statut (enum avec label()).
+#}
+{% set couleurs = {
+    BROUILLON: 'text-bg-secondary',
+    PUBLIEE: 'text-bg-success',
+    ARCHIVEE: 'text-bg-dark',
+    EN_ATTENTE: 'text-bg-warning',
+    CONFIRMEE: 'text-bg-success',
+    ANNULEE: 'text-bg-danger',
+    PAYE: 'text-bg-success',
+    ECHOUE: 'text-bg-danger',
+    REMBOURSE: 'text-bg-info',
+} %}
+<span class="badge rounded-pill vy-badge {{ couleurs[statut.value] ?? 'text-bg-light' }}">{{ statut.label }}</span>

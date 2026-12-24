@@ -1,0 +1,21 @@
+{#
+    Lien de navigation vers une route.
+    Tant que le module n'existe pas, le lien est affiché désactivé au lieu de provoquer une erreur.
+#}
+{% macro nav_link(route, libelle, classe = 'nav-link', params = {}) %}
+    {% if route_exists(route) %}
+        {% set actif = app.current_route == route %}
+        <a class="{{ classe }}{{ actif ? ' active' }}" href="{{ path(route, params) }}"{% if actif %} aria-current="page"{% endif %}>{{ libelle }}</a>
+    {% else %}
+        <span class="{{ classe }} disabled" aria-disabled="true" title="Bientôt disponible">{{ libelle }}</span>
+    {% endif %}
+{% endmacro %}
+
+{# URL d'une route si elle existe, sinon null. #}
+{% macro url_si_existe(route, params = {}) -%}
+    {{- route_exists(route) ? path(route, params) : '' -}}
+{%- endmacro %}
+
+{% macro prix(montant) -%}
+    {{- montant|number_format(2, ',', ' ') }} {{ devise -}}
+{%- endmacro %}

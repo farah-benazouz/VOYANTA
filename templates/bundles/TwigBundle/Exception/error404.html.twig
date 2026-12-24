@@ -1,0 +1,11 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Page introuvable{% endblock %}
+
+{% block body %}
+    {% include 'components/_erreur.html.twig' with {
+        code: 404,
+        titre: 'Cette page est introuvable',
+        message: 'La page demandée n\'existe pas ou a été déplacée. Vérifiez l\'adresse ou repartez de l\'accueil.',
+    } only %}
+{% endblock %}

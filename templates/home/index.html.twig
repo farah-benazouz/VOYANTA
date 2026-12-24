@@ -1,0 +1,86 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Accueil{% endblock %}
+
+{% block body %}
+    <section class="vy-hero" style="background-image: url('{{ asset('images/hero.svg') }}')" aria-labelledby="vy-hero-titre">
+        <div class="container">
+            <div class="row justify-content-center text-center">
+                <div class="col-lg-9">
+                    <p class="vy-surtitre mb-2" style="color: var(--vy-or-clair)">Plateforme de réservation de voyages</p>
+                    <h1 id="vy-hero-titre" class="display-4 mb-2">Voyanta</h1>
+                    <p class="vy-slogan mb-4">Discover More. Travel Better.</p>
+                </div>
+            </div>
+
+            <form class="vy-recherche p-3 p-md-4 mx-auto" style="max-width: 56rem" method="get" action="{{ path('app_home') }}#offres" role="search" aria-label="Rechercher une offre">
+                <div class="row g-2 g-md-3 align-items-end">
+                    <div class="col-12 col-md-6">
+                        <label for="recherche-q" class="form-label small fw-semibold mb-1">Où souhaitez-vous partir ?</label>
+                        <input type="search" id="recherche-q" name="q" value="{{ recherche }}" maxlength="100" class="form-control form-control-lg" placeholder="Destination, ville, pays…">
+                    </div>
+                    <div class="col-12 col-sm-7 col-md-3">
+                        <label for="recherche-categorie" class="form-label small fw-semibold mb-1">Catégorie</label>
+                        <select id="recherche-categorie" name="categorie" class="form-select form-select-lg">
+                            <option value="">Toutes</option>
+                            {% for c in categories %}
+                                <option value="{{ c.value }}"{% if categorie == c %} selected{% endif %}>{{ c.label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-12 col-sm-5 col-md-3 d-grid">
+                        <button type="submit" class="btn btn-or btn-lg">Rechercher</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <section class="container py-5" aria-labelledby="titre-destinations">
+        <p class="vy-surtitre mb-1">Inspiration</p>
+        <h2 id="titre-destinations" class="vy-section-titre">Destinations à découvrir</h2>
+        {% if destinations is empty %}
+            {% include 'components/_etat_vide.html.twig' with {
+                titre: 'Aucune destination pour le moment',
+                message: 'Les destinations apparaîtront ici dès qu\'elles seront ajoutées.',
+            } only %}
+        {% else %}
+            <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3 g-md-4">
+                {% for destination in destinations %}
+                    <div class="col">{% include 'components/_carte_destination.html.twig' with {destination: destination} only %}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </section>
+
+    <section id="offres" class="py-5" style="background: var(--vy-creme-2)" aria-labelledby="titre-offres">
+        <div class="container">
+            <div class="d-flex flex-wrap align-items-end justify-content-between gap-2">
+                <div>
+                    <p class="vy-surtitre mb-1">Départs à venir</p>
+                    <h2 id="titre-offres" class="vy-section-titre">
+                        {% if recherche or categorie %}Résultats de votre recherche{% else %}Nos offres du moment{% endif %}
+                    </h2>
+                </div>
+                {% if recherche or categorie %}
+                    <a href="{{ path('app_home') }}#offres" class="btn btn-contour-or btn-sm mb-4">Effacer la recherche</a>
+                {% endif %}
+            </div>
+
+            {% if offres is empty %}
+                {% include 'components/_etat_vide.html.twig' with {
+                    titre: recherche or categorie ? 'Aucune offre ne correspond à votre recherche' : 'Aucune offre publiée pour le moment',
+                    message: recherche or categorie ? 'Essayez une autre destination ou une autre catégorie.' : 'Revenez bientôt : de nouveaux départs sont en préparation.',
+                    lien_url: recherche or categorie ? path('app_home') ~ '#offres' : null,
+                    lien_libelle: 'Voir toutes les offres',
+                } only %}
+            {% else %}
+                <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+                    {% for offre in offres %}
+                        <div class="col">{% include 'components/_carte_offre.html.twig' with {offre: offre} only %}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+    </section>
+{% endblock %}

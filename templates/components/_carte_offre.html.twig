@@ -1,0 +1,54 @@
+{#
+    Carte d'offre.
+    Paramètres : offre (OffreVoyage), afficher_statut (bool, défaut false : utile en administration).
+#}
+{% import 'components/_macros.html.twig' as ui %}
+{% set url = ui.url_si_existe('app_offre_show', {id: offre.id}) %}
+{% set complet = offre.placesDisponibles is not null and offre.placesDisponibles <= 0 %}
+{% set nuits = offre.dateDepart and offre.dateRetour ? offre.dateDepart.diff(offre.dateRetour).days : null %}
+<article class="card h-100 vy-carte">
+    <div class="position-relative">
+        <img src="{{ image_offre(offre) }}" class="vy-carte-image" alt="{{ offre.titre }}" loading="lazy" width="600" height="400">
+        <div class="position-absolute top-0 start-0 m-2 d-flex gap-1 flex-wrap">
+            <span class="badge text-bg-dark vy-badge">{{ offre.type }}</span>
+            {% if afficher_statut|default(false) %}
+                {% include 'components/_badge_statut.html.twig' with {statut: offre.statut} only %}
+            {% endif %}
+        </div>
+        {% if complet %}
+            <span class="position-absolute top-0 end-0 m-2 badge text-bg-danger vy-badge">Complet</span>
+        {% endif %}
+    </div>
+    <div class="card-body d-flex flex-column">
+        {% if offre.destination %}
+            <p class="vy-surtitre mb-1">{{ offre.destination.ville }}, {{ offre.destination.pays }}</p>
+        {% endif %}
+        <h3 class="card-title h5">
+            {% if url %}
+                <a href="{{ url }}" class="stretched-link text-reset text-decoration-none">{{ offre.titre }}</a>
+            {% else %}
+                {{ offre.titre }}
+            {% endif %}
+        </h3>
+        <p class="small text-body-secondary mb-2">
+            Du {{ offre.dateDepart ? offre.dateDepart|date('d/m/Y') : '?' }} au {{ offre.dateRetour ? offre.dateRetour|date('d/m/Y') : '?' }}
+            {% if nuits %}· {{ nuits }} nuit{{ nuits > 1 ? 's' }}{% endif %}
+        </p>
+        <p class="small mb-3">
+            {% if complet %}
+                <span class="text-danger fw-semibold">Plus de place disponible</span>
+            {% else %}
+                {{ offre.placesDisponibles }} place{{ offre.placesDisponibles > 1 ? 's' }} disponible{{ offre.placesDisponibles > 1 ? 's' }}
+            {% endif %}
+        </p>
+        <div class="mt-auto d-flex align-items-end justify-content-between">
+            <div>
+                <span class="small text-body-secondary d-block">Prix par voyageur</span>
+                <span class="vy-prix">{{ ui.prix(offre.prix) }}</span>
+            </div>
+            {% if url %}
+                <span class="btn btn-sm btn-noir" aria-hidden="true">Voir</span>
+            {% endif %}
+        </div>
+    </div>
+</article>

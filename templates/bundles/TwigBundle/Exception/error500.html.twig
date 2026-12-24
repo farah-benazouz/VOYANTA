@@ -1,0 +1,11 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Erreur technique{% endblock %}
+
+{% block body %}
+    {% include 'components/_erreur.html.twig' with {
+        code: 500,
+        titre: 'Une erreur technique est survenue',
+        message: 'Nous n\'avons pas pu traiter votre demande. Réessayez dans quelques instants.',
+    } only %}
+{% endblock %}

@@ -1,0 +1,14 @@
+{% set classes = {success: 'success', danger: 'danger', error: 'danger', warning: 'warning', info: 'info'} %}
+{% set messages = app.flashes %}
+{% if messages is not empty %}
+    <div class="container mt-3" role="status" aria-live="polite">
+        {% for type, liste in messages %}
+            {% for message in liste %}
+                <div class="alert alert-{{ classes[type] ?? 'info' }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+                </div>
+            {% endfor %}
+        {% endfor %}
+    </div>
+{% endif %}

@@ -1,0 +1,11 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Accès refusé{% endblock %}
+
+{% block body %}
+    {% include 'components/_erreur.html.twig' with {
+        code: 403,
+        titre: 'Accès refusé',
+        message: 'Vous n\'avez pas les droits nécessaires pour consulter cette page. Connectez-vous avec un compte autorisé.',
+    } only %}
+{% endblock %}

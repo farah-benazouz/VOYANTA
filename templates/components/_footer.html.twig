@@ -1,0 +1,34 @@
+{% import 'components/_macros.html.twig' as ui %}
+<footer class="vy-footer mt-5 pt-5 pb-4">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-12 col-md-5">
+                <p class="h3 text-white mb-1">Voyanta</p>
+                <p class="vy-slogan mb-3">Discover More. Travel Better.</p>
+                <p class="small mb-0">Réservez vos voyages en toute simplicité : destinations choisies, offres claires et paiement simulé, sans aucune donnée bancaire enregistrée.</p>
+            </div>
+            <nav class="col-6 col-md-3" aria-label="Explorer">
+                <p class="text-white fw-semibold mb-2">Explorer</p>
+                <ul class="list-unstyled small d-grid gap-1">
+                    <li>{{ ui.nav_link('app_home', 'Accueil', 'link-footer') }}</li>
+                    <li>{{ ui.nav_link('app_destination_index', 'Destinations', 'link-footer') }}</li>
+                    <li>{{ ui.nav_link('app_offre_index', 'Offres', 'link-footer') }}</li>
+                </ul>
+            </nav>
+            <nav class="col-6 col-md-4" aria-label="Mon compte">
+                <p class="text-white fw-semibold mb-2">Mon compte</p>
+                <ul class="list-unstyled small d-grid gap-1">
+                    {% if app.user %}
+                        <li>{{ ui.nav_link('app_profil', 'Mon profil', 'link-footer') }}</li>
+                        <li>{{ ui.nav_link('app_logout', 'Déconnexion', 'link-footer') }}</li>
+                    {% else %}
+                        <li>{{ ui.nav_link('app_login', 'Connexion', 'link-footer') }}</li>
+                        <li>{{ ui.nav_link('app_register', 'Créer un compte', 'link-footer') }}</li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+        <hr class="border-secondary my-4">
+        <p class="small mb-0">&copy; {{ 'now'|date('Y') }} Voyanta. Tous droits réservés.</p>
+    </div>
+</footer>

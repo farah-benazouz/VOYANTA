@@ -1,3 +1,372 @@
-body {
-    background-color: skyblue;
+/* ==========================================================================
+   Voyanta — identité visuelle
+   Noir profond, doré, fond crème, titres à empattements.
+   Contraste : le doré vif (--vy-or) sert sur fond noir ; sur fond crème,
+   le texte doré utilise --vy-or-texte (ratio > 4.5:1).
+   ========================================================================== */
+
+@font-face {
+    font-family: 'Playfair Display';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('../fonts/playfair-display-latin-400-normal.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+    font-family: 'Playfair Display';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('../fonts/playfair-display-latin-ext-400-normal.woff2') format('woff2');
+    unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+    font-family: 'Playfair Display';
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url('../fonts/playfair-display-latin-600-normal.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+    font-family: 'Playfair Display';
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url('../fonts/playfair-display-latin-ext-600-normal.woff2') format('woff2');
+    unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+    font-family: 'Playfair Display';
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url('../fonts/playfair-display-latin-700-normal.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+    font-family: 'Playfair Display';
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url('../fonts/playfair-display-latin-ext-700-normal.woff2') format('woff2');
+    unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+:root {
+    --vy-noir: #0b0b0c;
+    --vy-noir-2: #1a1a1d;
+    --vy-or: #d4af37;
+    --vy-or-clair: #e6c766;
+    --vy-or-texte: #7a5c0e;
+    --vy-creme: #faf6ee;
+    --vy-creme-2: #f1e8d6;
+    --vy-texte: #1d1b18;
+    --vy-texte-doux: #5b554b;
+    --vy-bordure: #e3d8c2;
+    --vy-ombre: 0 0.5rem 1.5rem rgba(11, 11, 12, 0.08);
+    --vy-police-titre: 'Playfair Display', Georgia, 'Times New Roman', serif;
+
+    --bs-body-bg: var(--vy-creme);
+    --bs-body-color: var(--vy-texte);
+    --bs-secondary-color: var(--vy-texte-doux);
+    --bs-link-color: var(--vy-or-texte);
+    --bs-link-color-rgb: 122, 92, 14;
+    --bs-link-hover-color: var(--vy-noir);
+    --bs-link-hover-color-rgb: 11, 11, 12;
+    --bs-border-color: var(--vy-bordure);
+    --bs-focus-ring-color: rgba(212, 175, 55, 0.45);
+}
+
+h1, h2, h3, h4, .h1, .h2, .h3, .h4, .vy-titre, .navbar-brand {
+    font-family: var(--vy-police-titre);
+    font-weight: 600;
+    letter-spacing: 0.01em;
+}
+
+/* Lien d'évitement pour la navigation au clavier */
+.vy-evitement {
+    position: absolute;
+    left: -9999px;
+    top: 0.5rem;
+    z-index: 2000;
+}
+.vy-evitement:focus {
+    left: 0.5rem;
+    background: var(--vy-or);
+    color: var(--vy-noir);
+    padding: 0.5rem 1rem;
+}
+
+/* ---- Boutons ---- */
+.btn-or {
+    --bs-btn-color: var(--vy-noir);
+    --bs-btn-bg: var(--vy-or);
+    --bs-btn-border-color: var(--vy-or);
+    --bs-btn-hover-color: var(--vy-noir);
+    --bs-btn-hover-bg: var(--vy-or-clair);
+    --bs-btn-hover-border-color: var(--vy-or-clair);
+    --bs-btn-active-color: var(--vy-noir);
+    --bs-btn-active-bg: #c19b25;
+    --bs-btn-active-border-color: #c19b25;
+    --bs-btn-disabled-color: var(--vy-noir);
+    --bs-btn-disabled-bg: var(--vy-or);
+    --bs-btn-disabled-border-color: var(--vy-or);
+    font-weight: 600;
+}
+.btn-noir {
+    --bs-btn-color: #fff;
+    --bs-btn-bg: var(--vy-noir);
+    --bs-btn-border-color: var(--vy-noir);
+    --bs-btn-hover-color: var(--vy-or);
+    --bs-btn-hover-bg: var(--vy-noir-2);
+    --bs-btn-hover-border-color: var(--vy-noir-2);
+    --bs-btn-active-color: var(--vy-or);
+    --bs-btn-active-bg: var(--vy-noir-2);
+}
+.btn-contour-or {
+    --bs-btn-color: var(--vy-or-texte);
+    --bs-btn-border-color: var(--vy-or-texte);
+    --bs-btn-hover-color: var(--vy-noir);
+    --bs-btn-hover-bg: var(--vy-or);
+    --bs-btn-hover-border-color: var(--vy-or);
+    --bs-btn-active-color: var(--vy-noir);
+    --bs-btn-active-bg: var(--vy-or);
+}
+
+/* ---- Barre de navigation ---- */
+.vy-navbar {
+    background: var(--vy-noir);
+    border-bottom: 1px solid rgba(212, 175, 55, 0.35);
+}
+.vy-navbar .navbar-brand {
+    color: var(--vy-or);
+    font-size: 1.6rem;
+}
+.vy-navbar .navbar-brand:hover {
+    color: var(--vy-or-clair);
+}
+.vy-navbar .nav-link {
+    color: rgba(255, 255, 255, 0.85);
+}
+.vy-navbar .nav-link:hover,
+.vy-navbar .nav-link:focus,
+.vy-navbar .nav-link.active {
+    color: var(--vy-or);
+}
+.vy-navbar .nav-link.disabled {
+    color: rgba(255, 255, 255, 0.45);
+}
+.vy-navbar .navbar-toggler {
+    border-color: rgba(212, 175, 55, 0.6);
+}
+
+/* ---- Accueil : grande image ---- */
+.vy-hero {
+    position: relative;
+    color: #fff;
+    background-color: var(--vy-noir);
+    background-size: cover;
+    background-position: center;
+    padding: 5rem 0 6rem;
+}
+.vy-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(11, 11, 12, 0.55) 0%, rgba(11, 11, 12, 0.75) 100%);
+}
+.vy-hero > .container {
+    position: relative;
+}
+.vy-hero h1 {
+    font-size: clamp(2.2rem, 6vw, 4rem);
+}
+.vy-slogan {
+    color: var(--vy-or);
+    font-family: var(--vy-police-titre);
+    font-style: italic;
+    font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+}
+.vy-recherche {
+    background: var(--vy-creme);
+    color: var(--vy-texte);
+    border-radius: 1rem;
+    box-shadow: 0 1rem 2.5rem rgba(0, 0, 0, 0.3);
+}
+
+/* ---- Sections ---- */
+.vy-section-titre {
+    position: relative;
+    padding-bottom: 0.5rem;
+    margin-bottom: 1.5rem;
+}
+.vy-section-titre::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 3rem;
+    height: 3px;
+    background: var(--vy-or);
+}
+.vy-surtitre {
+    color: var(--vy-or-texte);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+/* ---- Cartes ---- */
+.vy-carte {
+    background: #fff;
+    border: 1px solid var(--vy-bordure);
+    border-radius: 0.9rem;
+    overflow: hidden;
+    box-shadow: var(--vy-ombre);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.vy-carte:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0.9rem 2rem rgba(11, 11, 12, 0.12);
+}
+@media (prefers-reduced-motion: reduce) {
+    .vy-carte, .vy-carte:hover { transition: none; transform: none; }
+}
+.vy-carte-image {
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    width: 100%;
+    height: auto;
+    background: var(--vy-creme-2);
+}
+.vy-carte .card-title {
+    font-family: var(--vy-police-titre);
+}
+.vy-prix {
+    font-family: var(--vy-police-titre);
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--vy-noir);
+}
+.vy-note {
+    color: var(--vy-or-texte);
+    font-weight: 600;
+}
+.vy-carte-destination {
+    position: relative;
+    color: #fff;
+}
+.vy-carte-destination .vy-carte-image {
+    aspect-ratio: 4 / 5;
+}
+.vy-carte-destination .vy-carte-legende {
+    position: absolute;
+    inset: auto 0 0 0;
+    padding: 1rem;
+    background: linear-gradient(180deg, rgba(11, 11, 12, 0) 0%, rgba(11, 11, 12, 0.85) 70%);
+}
+.vy-carte-destination a {
+    color: #fff;
+    text-decoration: none;
+}
+.vy-carte-destination a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+}
+
+/* ---- Badges ---- */
+.vy-badge {
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+/* ---- Pagination ---- */
+.pagination {
+    --bs-pagination-color: var(--vy-texte);
+    --bs-pagination-hover-color: var(--vy-noir);
+    --bs-pagination-hover-bg: var(--vy-creme-2);
+    --bs-pagination-active-bg: var(--vy-noir);
+    --bs-pagination-active-border-color: var(--vy-noir);
+    --bs-pagination-active-color: var(--vy-or);
+    --bs-pagination-focus-box-shadow: 0 0 0 0.25rem rgba(212, 175, 55, 0.45);
+}
+
+/* ---- État vide ---- */
+.vy-etat-vide {
+    border: 1px dashed var(--vy-bordure);
+    border-radius: 1rem;
+    background: #fff;
+}
+.vy-etat-vide-icone {
+    font-size: 2.5rem;
+    color: var(--vy-or-texte);
+}
+
+/* ---- Pied de page ---- */
+.vy-footer {
+    background: var(--vy-noir);
+    color: rgba(255, 255, 255, 0.75);
+}
+.vy-footer a {
+    color: rgba(255, 255, 255, 0.85);
+    text-decoration: none;
+}
+.vy-footer a:hover {
+    color: var(--vy-or);
+}
+.vy-footer .disabled {
+    color: rgba(255, 255, 255, 0.5);
+}
+.vy-footer .vy-slogan {
+    font-size: 1rem;
+}
+
+/* ---- Administration ---- */
+/* Fond porté par la colonne : offcanvas-lg rend le menu transparent sur grand écran. */
+.vy-admin-sidebar,
+.vy-admin-colonne {
+    background: var(--vy-noir);
+}
+.vy-admin-sidebar {
+    min-height: 100%;
+}
+.vy-admin-sidebar .nav-link {
+    color: rgba(255, 255, 255, 0.8);
+    border-radius: 0.5rem;
+    padding: 0.55rem 0.9rem;
+}
+.vy-admin-sidebar .nav-link:hover,
+.vy-admin-sidebar .nav-link.active {
+    color: var(--vy-noir);
+    background: var(--vy-or);
+}
+.vy-admin-sidebar .nav-link.disabled {
+    color: rgba(255, 255, 255, 0.4);
+}
+@media (min-width: 992px) {
+    .vy-admin-sidebar {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        overflow-y: auto;
+    }
+}
+
+/* ---- Pages d'erreur ---- */
+.vy-erreur-code {
+    font-family: var(--vy-police-titre);
+    font-size: clamp(4rem, 15vw, 8rem);
+    line-height: 1;
+    color: var(--vy-or-texte);
+}
+
+/* ---- Formulaires ---- */
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--vy-or);
+    box-shadow: 0 0 0 0.25rem rgba(212, 175, 55, 0.35);
 }
