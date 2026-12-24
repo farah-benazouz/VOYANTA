@@ -9,7 +9,7 @@
             <p class="vy-surtitre mb-1">Administration</p>
             <h1 class="h2 vy-section-titre mb-0">Offres de voyage</h1>
         </div>
-        <a href="{{ path('app_admin_offre_new') }}" class="btn btn-or">Nouvelle offre</a>
+        <a href="{{ path('app_admin_offre_new') }}" class="btn btn-accent">Nouvelle offre</a>
     </div>
 
     <form method="get" class="row g-2 mb-4" aria-label="Filtrer les offres">
@@ -32,7 +32,7 @@
             </select>
         </div>
         <div class="col-auto d-flex align-items-end gap-2">
-            <button type="submit" class="btn btn-noir">Filtrer</button>
+            <button type="submit" class="btn btn-principal">Filtrer</button>
             {% if statut or destination_id %}<a href="{{ path('app_admin_offre_index') }}" class="btn btn-outline-secondary">Effacer</a>{% endif %}
         </div>
     </form>

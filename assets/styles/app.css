@@ -1,8 +1,8 @@
 /* ==========================================================================
    Voyanta — identité visuelle
-   Noir profond, doré, fond crème, titres à empattements.
-   Contraste : le doré vif (--vy-or) sert sur fond noir ; sur fond crème,
-   le texte doré utilise --vy-or-texte (ratio > 4.5:1).
+   Vert forêt, or sable, fond ivoire, anthracite, titres à empattements.
+   Contraste : l'or sable (--vy-sable) sert aux accents et aux boutons à texte
+   foncé, jamais au texte sur fond clair (ratio 1,96:1). Tout texte >= 4,5:1.
    ========================================================================== */
 
 @font-face {
@@ -54,35 +54,150 @@
     unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
+
+/* Palette et nuances dérivées. Contrastes mesurés sur fond ivoire (#F5F1E9) sauf mention contraire. */
 :root {
-    --vy-noir: #0b0b0c;
-    --vy-noir-2: #1a1a1d;
-    --vy-or: #d4af37;
-    --vy-or-clair: #e6c766;
-    --vy-or-texte: #7a5c0e;
-    --vy-creme: #faf6ee;
-    --vy-creme-2: #f1e8d6;
-    --vy-texte: #1d1b18;
-    --vy-texte-doux: #5b554b;
-    --vy-bordure: #e3d8c2;
-    --vy-ombre: 0 0.5rem 1.5rem rgba(11, 11, 12, 0.08);
+    --vy-foret: #123B35;          /* texte 10,95:1 */
+    --vy-foret-clair: #1B5148;    /* survol des boutons principaux */
+    --vy-foret-fonce: #0E2F2A;
+    --vy-foret-rgb: 18, 59, 53;
+    --vy-sable: #D6A66B;          /* accents, boutons à texte anthracite (5,97:1) ; jamais du texte sur fond clair */
+    --vy-sable-clair: #E2BC8A;
+    --vy-sable-fonce: #C48F4E;
+    --vy-sable-rgb: 214, 166, 107;
+    --vy-ivoire: #F5F1E9;
+    --vy-ivoire-2: #EAE3D4;       /* sections alternées */
+    --vy-blanc: #FFFFFF;
+    --vy-anthracite: #263238;     /* texte 11,68:1 */
+    --vy-texte-doux: #4F5D58;     /* 6,13:1 sur ivoire, 5,41:1 sur ivoire-2 */
+    --vy-bordure: #DDD4C3;
+    --vy-succes: #2F6B4F;         /* texte blanc 6,29:1 */
+    --vy-danger: #A23B2A;         /* texte blanc 6,57:1 ; 5,83:1 en texte sur ivoire */
+    --vy-danger-fonce: #862F21;
+    --vy-info: #2F5D6E;           /* texte blanc 7,21:1 */
+    --vy-neutre: #4F5D58;         /* texte blanc 6,91:1 */
+    --vy-rayon: 0.9rem;
+    --vy-rayon-petit: 0.5rem;
+    --vy-ombre: 0 0.5rem 1.5rem rgba(var(--vy-foret-rgb), 0.08);
+    --vy-ombre-forte: 0 1rem 2.25rem rgba(var(--vy-foret-rgb), 0.14);
+    /* Focus : vert forêt sur fond clair (10,95:1 ivoire, 12,33:1 blanc, 9,65:1 ivoire-2),
+       or sable sur fond vert (5,59:1 sur #123B35, 6,53:1 sur #0E2F2A). */
+    --vy-couleur-focus: var(--vy-foret);
+    --vy-transition: 0.2s ease;
     --vy-police-titre: 'Playfair Display', Georgia, 'Times New Roman', serif;
 
-    --bs-body-bg: var(--vy-creme);
-    --bs-body-color: var(--vy-texte);
+    --bs-body-bg: var(--vy-ivoire);
+    --bs-body-color: var(--vy-anthracite);
+    --bs-emphasis-color: var(--vy-foret);
     --bs-secondary-color: var(--vy-texte-doux);
-    --bs-link-color: var(--vy-or-texte);
-    --bs-link-color-rgb: 122, 92, 14;
-    --bs-link-hover-color: var(--vy-noir);
-    --bs-link-hover-color-rgb: 11, 11, 12;
+    --bs-primary: var(--vy-foret);
+    --bs-primary-rgb: var(--vy-foret-rgb);
+    --bs-link-color: var(--vy-foret);
+    --bs-link-color-rgb: var(--vy-foret-rgb);
+    --bs-link-hover-color: var(--vy-foret-clair);
+    --bs-link-hover-color-rgb: 27, 81, 72;
     --bs-border-color: var(--vy-bordure);
-    --bs-focus-ring-color: rgba(212, 175, 55, 0.45);
+    --bs-border-radius: var(--vy-rayon-petit);
+    --bs-focus-ring-color: var(--vy-foret);
+    --bs-success: var(--vy-succes);
+    --bs-success-rgb: 47, 107, 79;
+    --bs-danger: var(--vy-danger);
+    --bs-danger-rgb: 162, 59, 42;
+    --bs-warning: var(--vy-sable);
+    --bs-warning-rgb: var(--vy-sable-rgb);
+    --bs-info: var(--vy-info);
+    --bs-info-rgb: 47, 93, 110;
+    --bs-secondary: var(--vy-neutre);
+    --bs-secondary-rgb: 79, 93, 88;
+    --bs-dark: var(--vy-foret);
+    --bs-dark-rgb: var(--vy-foret-rgb);
+    --bs-light: var(--vy-ivoire-2);
+    --bs-light-rgb: 234, 227, 212;
+    --bs-danger-text-emphasis: #7E2A1E;
+    --bs-danger-bg-subtle: #F6E3DE;
+    --bs-danger-border-subtle: #E8BFB5;
+    --bs-success-text-emphasis: #1E4D3A;
+    --bs-success-bg-subtle: #E3EFE7;
+    --bs-success-border-subtle: #BCD7C6;
+    --bs-warning-text-emphasis: #5A4318;
+    --bs-warning-bg-subtle: #F7EBD7;
+    --bs-warning-border-subtle: #E8CFA6;
+    --bs-info-text-emphasis: #1F4654;
+    --bs-info-bg-subtle: #E1ECEF;
+    --bs-info-border-subtle: #B9D0D8;
+    --bs-secondary-text-emphasis: var(--vy-anthracite);
+    --bs-secondary-bg-subtle: var(--vy-ivoire-2);
+    --bs-secondary-border-subtle: var(--vy-bordure);
 }
 
 h1, h2, h3, h4, .h1, .h2, .h3, .h4, .vy-titre, .navbar-brand {
     font-family: var(--vy-police-titre);
     font-weight: 600;
     letter-spacing: 0.01em;
+}
+h1, h2, h3, h4, .h1, .h2, .h3, .h4 {
+    color: var(--vy-foret);
+}
+
+a {
+    transition: color var(--vy-transition);
+}
+
+/* Focus visible et homogène : contour plein de 3 px, décalé de 2 px.
+   Le décalage laisse voir le fond entre l'élément et le contour : le contour se détache
+   du fond (>= 3:1) même sur un bouton de la même couleur. */
+:focus-visible {
+    outline: 3px solid var(--vy-couleur-focus);
+    outline-offset: 2px;
+}
+/* Bootstrap remplace le contour par une ombre translucide sur ces éléments : on rétablit le contour plein. */
+.btn:focus-visible,
+.btn-close:focus-visible,
+.nav-link:focus-visible,
+.navbar-toggler:focus-visible,
+.page-link:focus-visible,
+.dropdown-item:focus-visible,
+.form-check-input:focus-visible {
+    outline: 3px solid var(--vy-couleur-focus);
+    outline-offset: 2px;
+    box-shadow: none;
+}
+.btn:focus,
+.btn-close:focus,
+.nav-link:focus,
+.navbar-toggler:focus,
+.page-link:focus,
+.form-check-input:focus {
+    box-shadow: none;
+}
+/* Champs : anneau plein collé au champ, au clavier comme à la souris. */
+.form-control:focus,
+.form-select:focus {
+    outline: none;
+    background-color: var(--vy-blanc);
+    border-color: var(--vy-couleur-focus);
+    box-shadow: 0 0 0 0.2rem var(--vy-couleur-focus);
+}
+/* Zones à fond vert : contour or sable */
+.vy-navbar,
+.vy-footer,
+.vy-admin-sidebar,
+.vy-admin-colonne,
+.vy-hero {
+    --vy-couleur-focus: var(--vy-sable);
+}
+/* Carte destination (lien étendu sur photo) : le contour entoure toute la carte, sur le fond clair de la page. */
+.vy-carte-destination a:focus-visible {
+    outline: none;
+}
+.vy-carte-destination:has(a:focus-visible) {
+    outline: 3px solid var(--vy-foret);
+    outline-offset: 2px;
+}
+/* Éléments clairs posés dans une zone verte : retour au vert forêt */
+.vy-navbar .dropdown-menu,
+.vy-hero .vy-recherche {
+    --vy-couleur-focus: var(--vy-foret);
 }
 
 /* Lien d'évitement pour la navigation au clavier */
@@ -94,79 +209,253 @@ h1, h2, h3, h4, .h1, .h2, .h3, .h4, .vy-titre, .navbar-brand {
 }
 .vy-evitement:focus {
     left: 0.5rem;
-    background: var(--vy-or);
-    color: var(--vy-noir);
+    background: var(--vy-sable);
+    color: var(--vy-anthracite);
     padding: 0.5rem 1rem;
+    border-radius: var(--vy-rayon-petit);
+}
+
+/* ---- Fonds ---- */
+.vy-fond-doux {
+    background: var(--vy-ivoire-2);
 }
 
 /* ---- Boutons ---- */
-.btn-or {
-    --bs-btn-color: var(--vy-noir);
-    --bs-btn-bg: var(--vy-or);
-    --bs-btn-border-color: var(--vy-or);
-    --bs-btn-hover-color: var(--vy-noir);
-    --bs-btn-hover-bg: var(--vy-or-clair);
-    --bs-btn-hover-border-color: var(--vy-or-clair);
-    --bs-btn-active-color: var(--vy-noir);
-    --bs-btn-active-bg: #c19b25;
-    --bs-btn-active-border-color: #c19b25;
-    --bs-btn-disabled-color: var(--vy-noir);
-    --bs-btn-disabled-bg: var(--vy-or);
-    --bs-btn-disabled-border-color: var(--vy-or);
+.btn {
+    --bs-btn-border-radius: var(--vy-rayon-petit);
+    --bs-btn-font-weight: 500;
+    transition: color var(--vy-transition), background-color var(--vy-transition), border-color var(--vy-transition), box-shadow var(--vy-transition), transform var(--vy-transition);
+}
+.btn:not(.btn-link):hover {
+    transform: translateY(-1px);
+}
+.btn:not(.btn-link):active {
+    transform: none;
+}
+/* Vert forêt, texte ivoire (12,3:1) */
+.btn-principal,
+.btn-primary,
+.btn-dark {
+    --bs-btn-color: var(--vy-ivoire);
+    --bs-btn-bg: var(--vy-foret);
+    --bs-btn-border-color: var(--vy-foret);
+    --bs-btn-hover-color: var(--vy-blanc);
+    --bs-btn-hover-bg: var(--vy-foret-clair);
+    --bs-btn-hover-border-color: var(--vy-foret-clair);
+    --bs-btn-active-color: var(--vy-blanc);
+    --bs-btn-active-bg: var(--vy-foret-fonce);
+    --bs-btn-active-border-color: var(--vy-foret-fonce);
+    --bs-btn-disabled-color: var(--vy-ivoire);
+    --bs-btn-disabled-bg: var(--vy-foret);
+    --bs-btn-disabled-border-color: var(--vy-foret);
     font-weight: 600;
 }
-.btn-noir {
-    --bs-btn-color: #fff;
-    --bs-btn-bg: var(--vy-noir);
-    --bs-btn-border-color: var(--vy-noir);
-    --bs-btn-hover-color: var(--vy-or);
-    --bs-btn-hover-bg: var(--vy-noir-2);
-    --bs-btn-hover-border-color: var(--vy-noir-2);
-    --bs-btn-active-color: var(--vy-or);
-    --bs-btn-active-bg: var(--vy-noir-2);
+/* Or sable, texte anthracite (5,97:1) */
+.btn-accent {
+    --bs-btn-color: var(--vy-anthracite);
+    --bs-btn-bg: var(--vy-sable);
+    --bs-btn-border-color: var(--vy-sable);
+    --bs-btn-hover-color: var(--vy-anthracite);
+    --bs-btn-hover-bg: var(--vy-sable-clair);
+    --bs-btn-hover-border-color: var(--vy-sable-clair);
+    --bs-btn-active-color: var(--vy-anthracite);
+    --bs-btn-active-bg: var(--vy-sable-fonce);
+    --bs-btn-active-border-color: var(--vy-sable-fonce);
+    --bs-btn-disabled-color: var(--vy-anthracite);
+    --bs-btn-disabled-bg: var(--vy-sable);
+    --bs-btn-disabled-border-color: var(--vy-sable);
+    font-weight: 600;
 }
-.btn-contour-or {
-    --bs-btn-color: var(--vy-or-texte);
-    --bs-btn-border-color: var(--vy-or-texte);
-    --bs-btn-hover-color: var(--vy-noir);
-    --bs-btn-hover-bg: var(--vy-or);
-    --bs-btn-hover-border-color: var(--vy-or);
-    --bs-btn-active-color: var(--vy-noir);
-    --bs-btn-active-bg: var(--vy-or);
+/* Contour vert forêt ; plein au survol */
+.btn-contour,
+.btn-outline-dark {
+    --bs-btn-color: var(--vy-foret);
+    --bs-btn-border-color: var(--vy-foret);
+    --bs-btn-hover-color: var(--vy-ivoire);
+    --bs-btn-hover-bg: var(--vy-foret);
+    --bs-btn-hover-border-color: var(--vy-foret);
+    --bs-btn-active-color: var(--vy-ivoire);
+    --bs-btn-active-bg: var(--vy-foret-fonce);
+    --bs-btn-active-border-color: var(--vy-foret-fonce);
+    --bs-btn-disabled-color: var(--vy-foret);
+    --bs-btn-disabled-border-color: var(--vy-foret);
+}
+.btn-outline-secondary {
+    --bs-btn-color: var(--vy-anthracite);
+    --bs-btn-border-color: var(--vy-bordure);
+    --bs-btn-hover-color: var(--vy-foret);
+    --bs-btn-hover-bg: var(--vy-ivoire-2);
+    --bs-btn-hover-border-color: var(--vy-foret);
+    --bs-btn-active-color: var(--vy-foret);
+    --bs-btn-active-bg: var(--vy-ivoire-2);
+    --bs-btn-active-border-color: var(--vy-foret);
+}
+.btn-outline-danger {
+    --bs-btn-color: var(--vy-danger);
+    --bs-btn-border-color: var(--vy-danger);
+    --bs-btn-hover-color: var(--vy-blanc);
+    --bs-btn-hover-bg: var(--vy-danger);
+    --bs-btn-hover-border-color: var(--vy-danger);
+    --bs-btn-active-color: var(--vy-blanc);
+    --bs-btn-active-bg: var(--vy-danger-fonce);
+    --bs-btn-active-border-color: var(--vy-danger-fonce);
+}
+.btn-danger {
+    --bs-btn-bg: var(--vy-danger);
+    --bs-btn-border-color: var(--vy-danger);
+    --bs-btn-hover-bg: var(--vy-danger-fonce);
+    --bs-btn-hover-border-color: var(--vy-danger-fonce);
+    --bs-btn-active-bg: var(--vy-danger-fonce);
+}
+.btn-link {
+    --bs-btn-color: var(--vy-foret);
+    --bs-btn-hover-color: var(--vy-foret-clair);
+}
+
+/* ---- Badges : couleurs de la palette, texte toujours >= 4,5:1 ---- */
+.text-bg-dark { color: var(--vy-ivoire) !important; background-color: var(--vy-foret) !important; }
+.text-bg-success { color: var(--vy-blanc) !important; background-color: var(--vy-succes) !important; }
+.text-bg-danger { color: var(--vy-blanc) !important; background-color: var(--vy-danger) !important; }
+.text-bg-warning { color: var(--vy-anthracite) !important; background-color: var(--vy-sable) !important; }
+.text-bg-info { color: var(--vy-blanc) !important; background-color: var(--vy-info) !important; }
+.text-bg-secondary { color: var(--vy-blanc) !important; background-color: var(--vy-neutre) !important; }
+.text-bg-light { color: var(--vy-anthracite) !important; background-color: var(--vy-ivoire-2) !important; }
+.text-danger { color: var(--vy-danger) !important; }
+.vy-badge {
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+/* ---- Alertes ---- */
+.alert {
+    border-radius: var(--vy-rayon-petit);
+    border-left-width: 4px;
+}
+.alert-success { border-left-color: var(--vy-succes); }
+.alert-danger { border-left-color: var(--vy-danger); }
+.alert-warning { border-left-color: var(--vy-sable-fonce); }
+.alert-info { border-left-color: var(--vy-info); }
+.alert-secondary { border-left-color: var(--vy-neutre); }
+.alert .alert-link { color: inherit; }
+
+/* ---- Formulaires ---- */
+.form-control,
+.form-select {
+    background-color: var(--vy-blanc);
+    border-color: var(--vy-bordure);
+    border-radius: var(--vy-rayon-petit);
+    transition: border-color var(--vy-transition), box-shadow var(--vy-transition);
+}
+.form-label {
+    font-weight: 500;
+    color: var(--vy-anthracite);
+}
+.form-check-input:checked {
+    background-color: var(--vy-foret);
+    border-color: var(--vy-foret);
+}
+.form-check-input:focus {
+    border-color: var(--vy-foret);
+}
+.invalid-feedback,
+.form-error-message {
+    color: var(--vy-danger);
+}
+.form-control.is-invalid,
+.form-select.is-invalid {
+    border-color: var(--vy-danger);
+}
+
+/* ---- Listes et tableaux ---- */
+.list-group {
+    --bs-list-group-bg: transparent;
+    --bs-list-group-border-color: var(--vy-bordure);
+    --bs-list-group-active-bg: var(--vy-foret);
+    --bs-list-group-active-border-color: var(--vy-foret);
+}
+.table {
+    --bs-table-bg: transparent;
+    --bs-table-border-color: var(--vy-bordure);
+    --bs-table-hover-bg: rgba(var(--vy-sable-rgb), 0.12);
+}
+.table > thead th {
+    color: var(--vy-foret);
+    font-weight: 600;
+    font-size: 0.875rem;
+    border-bottom-color: var(--vy-sable);
+}
+.nav-pills {
+    --bs-nav-pills-link-active-bg: var(--vy-foret);
+    --bs-nav-pills-link-active-color: var(--vy-ivoire);
+    --bs-nav-link-color: var(--vy-foret);
+    --bs-nav-link-hover-color: var(--vy-foret-clair);
+}
+.dropdown-menu {
+    --bs-dropdown-link-active-bg: var(--vy-foret);
+    --bs-dropdown-link-hover-bg: var(--vy-ivoire-2);
+    --bs-dropdown-border-color: var(--vy-bordure);
+    box-shadow: var(--vy-ombre);
 }
 
 /* ---- Barre de navigation ---- */
 .vy-navbar {
-    background: var(--vy-noir);
-    border-bottom: 1px solid rgba(212, 175, 55, 0.35);
+    background: var(--vy-foret);
+    border-bottom: 2px solid var(--vy-sable);
 }
 .vy-navbar .navbar-brand {
-    color: var(--vy-or);
+    color: var(--vy-sable);
     font-size: 1.6rem;
 }
 .vy-navbar .navbar-brand:hover {
-    color: var(--vy-or-clair);
+    color: var(--vy-sable-clair);
 }
 .vy-navbar .nav-link {
-    color: rgba(255, 255, 255, 0.85);
+    color: rgba(245, 241, 233, 0.88);
+    position: relative;
 }
 .vy-navbar .nav-link:hover,
 .vy-navbar .nav-link:focus,
 .vy-navbar .nav-link.active {
-    color: var(--vy-or);
+    color: var(--vy-sable);
+}
+@media (min-width: 992px) {
+    .vy-navbar .navbar-nav .nav-link::after {
+        content: '';
+        position: absolute;
+        left: var(--bs-navbar-nav-link-padding-x, 0.5rem);
+        right: var(--bs-navbar-nav-link-padding-x, 0.5rem);
+        bottom: 0.2rem;
+        height: 2px;
+        background: var(--vy-sable);
+        transform: scaleX(0);
+        transition: transform var(--vy-transition);
+    }
+    .vy-navbar .navbar-nav .nav-link:hover::after,
+    .vy-navbar .navbar-nav .nav-link.active::after {
+        transform: scaleX(1);
+    }
+    .vy-navbar .navbar-nav .dropdown-toggle::after {
+        position: static;
+        height: auto;
+        background: none;
+        transform: none;
+    }
 }
 .vy-navbar .nav-link.disabled {
-    color: rgba(255, 255, 255, 0.45);
+    color: rgba(245, 241, 233, 0.62);
+}
+.vy-navbar .text-white-50 {
+    color: rgba(245, 241, 233, 0.78) !important;
 }
 .vy-navbar .navbar-toggler {
-    border-color: rgba(212, 175, 55, 0.6);
+    border-color: rgba(var(--vy-sable-rgb), 0.7);
 }
 
 /* ---- Accueil : grande image ---- */
 .vy-hero {
     position: relative;
-    color: #fff;
-    background-color: var(--vy-noir);
+    color: var(--vy-blanc);
+    background-color: var(--vy-foret-fonce);
     background-size: cover;
     background-position: center;
     padding: 5rem 0 6rem;
@@ -175,25 +464,27 @@ h1, h2, h3, h4, .h1, .h2, .h3, .h4, .vy-titre, .navbar-brand {
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(180deg, rgba(11, 11, 12, 0.55) 0%, rgba(11, 11, 12, 0.75) 100%);
+    background: linear-gradient(180deg, rgba(14, 47, 42, 0.55) 0%, rgba(14, 47, 42, 0.8) 100%);
 }
 .vy-hero > .container {
     position: relative;
 }
 .vy-hero h1 {
+    color: var(--vy-blanc);
     font-size: clamp(2.2rem, 6vw, 4rem);
 }
 .vy-slogan {
-    color: var(--vy-or);
+    color: var(--vy-sable);
     font-family: var(--vy-police-titre);
     font-style: italic;
     font-size: clamp(1.1rem, 2.5vw, 1.5rem);
 }
 .vy-recherche {
-    background: var(--vy-creme);
-    color: var(--vy-texte);
-    border-radius: 1rem;
-    box-shadow: 0 1rem 2.5rem rgba(0, 0, 0, 0.3);
+    background: var(--vy-ivoire);
+    color: var(--vy-anthracite);
+    border-radius: var(--vy-rayon);
+    border-top: 3px solid var(--vy-sable);
+    box-shadow: 0 1rem 2.5rem rgba(14, 47, 42, 0.35);
 }
 
 /* ---- Sections ---- */
@@ -209,55 +500,83 @@ h1, h2, h3, h4, .h1, .h2, .h3, .h4, .vy-titre, .navbar-brand {
     bottom: 0;
     width: 3rem;
     height: 3px;
-    background: var(--vy-or);
+    border-radius: 3px;
+    background: var(--vy-sable);
+}
+.text-center .vy-section-titre::after,
+.vy-section-titre.text-center::after {
+    left: 50%;
+    transform: translateX(-50%);
 }
 .vy-surtitre {
-    color: var(--vy-or-texte);
+    color: var(--vy-foret);
     text-transform: uppercase;
     letter-spacing: 0.12em;
     font-size: 0.8rem;
     font-weight: 600;
 }
+/* Sur fond sombre (grande image, pied de page) */
+.vy-surtitre-clair {
+    color: var(--vy-sable);
+}
 
 /* ---- Cartes ---- */
 .vy-carte {
-    background: #fff;
+    background: var(--vy-blanc);
     border: 1px solid var(--vy-bordure);
-    border-radius: 0.9rem;
+    border-radius: var(--vy-rayon);
     overflow: hidden;
     box-shadow: var(--vy-ombre);
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    transition: transform var(--vy-transition), box-shadow var(--vy-transition), border-color var(--vy-transition);
+    animation: vy-apparition 0.4s ease both;
 }
 .vy-carte:hover {
     transform: translateY(-3px);
-    box-shadow: 0 0.9rem 2rem rgba(11, 11, 12, 0.12);
+    box-shadow: var(--vy-ombre-forte);
+    border-color: rgba(var(--vy-sable-rgb), 0.6);
 }
-@media (prefers-reduced-motion: reduce) {
-    .vy-carte, .vy-carte:hover { transition: none; transform: none; }
+/* Les cartes de formulaire ou de détail ne bougent pas au survol */
+.vy-carte:has(form:not(.vy-favori-form)):hover,
+.vy-carte:has(table):hover,
+.vy-carte:has(canvas):hover {
+    transform: none;
+}
+@keyframes vy-apparition {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
 }
 .vy-carte-image {
     aspect-ratio: 3 / 2;
     object-fit: cover;
     width: 100%;
     height: auto;
-    background: var(--vy-creme-2);
+    background: var(--vy-ivoire-2);
+    transition: transform 0.4s ease;
+}
+.vy-carte:hover .vy-carte-image {
+    transform: scale(1.03);
 }
 .vy-carte .card-title {
     font-family: var(--vy-police-titre);
+    color: var(--vy-foret);
 }
 .vy-prix {
     font-family: var(--vy-police-titre);
     font-size: 1.35rem;
     font-weight: 700;
-    color: var(--vy-noir);
+    color: var(--vy-foret);
 }
 .vy-note {
-    color: var(--vy-or-texte);
+    color: var(--vy-foret);
     font-weight: 600;
+}
+/* Note sur fond sombre (légende des cartes destination) */
+.vy-note-claire {
+    color: var(--vy-sable-clair);
 }
 .vy-carte-destination {
     position: relative;
-    color: #fff;
+    color: var(--vy-blanc);
 }
 .vy-carte-destination .vy-carte-image {
     aspect-ratio: 4 / 5;
@@ -266,10 +585,14 @@ h1, h2, h3, h4, .h1, .h2, .h3, .h4, .vy-titre, .navbar-brand {
     position: absolute;
     inset: auto 0 0 0;
     padding: 1rem;
-    background: linear-gradient(180deg, rgba(11, 11, 12, 0) 0%, rgba(11, 11, 12, 0.85) 70%);
+    background: linear-gradient(180deg, rgba(14, 47, 42, 0) 0%, rgba(14, 47, 42, 0.9) 70%);
+}
+.vy-carte-destination .vy-carte-legende h3,
+.vy-carte-destination .vy-carte-legende .h5 {
+    color: var(--vy-blanc);
 }
 .vy-carte-destination a {
-    color: #fff;
+    color: var(--vy-blanc);
     text-decoration: none;
 }
 .vy-carte-destination a::after {
@@ -278,81 +601,123 @@ h1, h2, h3, h4, .h1, .h2, .h3, .h4, .vy-titre, .navbar-brand {
     inset: 0;
 }
 
-/* ---- Badges ---- */
-.vy-badge {
-    font-weight: 600;
-    letter-spacing: 0.02em;
+/* ---- Liste empilée (tableau de bord) ---- */
+.vy-liste-empilee > li + li {
+    border-top: 1px solid var(--vy-bordure);
+}
+
+/* ---- Avis ---- */
+.vy-avis {
+    border-left: 3px solid var(--vy-sable);
+}
+.vy-avis-auteur {
+    color: var(--vy-foret);
+}
+
+/* ---- Avatar ---- */
+.vy-avatar {
+    width: 5rem;
+    height: 5rem;
+    object-fit: cover;
+    border: 2px solid var(--vy-sable);
 }
 
 /* ---- Pagination ---- */
 .pagination {
-    --bs-pagination-color: var(--vy-texte);
-    --bs-pagination-hover-color: var(--vy-noir);
-    --bs-pagination-hover-bg: var(--vy-creme-2);
-    --bs-pagination-active-bg: var(--vy-noir);
-    --bs-pagination-active-border-color: var(--vy-noir);
-    --bs-pagination-active-color: var(--vy-or);
-    --bs-pagination-focus-box-shadow: 0 0 0 0.25rem rgba(212, 175, 55, 0.45);
+    --bs-pagination-color: var(--vy-foret);
+    --bs-pagination-bg: var(--vy-blanc);
+    --bs-pagination-border-color: var(--vy-bordure);
+    --bs-pagination-hover-color: var(--vy-foret);
+    --bs-pagination-hover-bg: var(--vy-ivoire-2);
+    --bs-pagination-hover-border-color: var(--vy-bordure);
+    --bs-pagination-active-bg: var(--vy-foret);
+    --bs-pagination-active-border-color: var(--vy-foret);
+    --bs-pagination-active-color: var(--vy-ivoire);
+    --bs-pagination-disabled-color: var(--vy-texte-doux);
+    --bs-pagination-focus-box-shadow: none;
 }
 
 /* ---- État vide ---- */
 .vy-etat-vide {
     border: 1px dashed var(--vy-bordure);
-    border-radius: 1rem;
-    background: #fff;
+    border-radius: var(--vy-rayon);
+    background: var(--vy-blanc);
 }
 .vy-etat-vide-icone {
     font-size: 2.5rem;
-    color: var(--vy-or-texte);
+    color: var(--vy-foret);
 }
 
 /* ---- Pied de page ---- */
 .vy-footer {
-    background: var(--vy-noir);
-    color: rgba(255, 255, 255, 0.75);
+    background: var(--vy-foret);
+    border-top: 3px solid var(--vy-sable);
+    color: rgba(245, 241, 233, 0.82);
+}
+.vy-footer .h3 {
+    color: var(--vy-blanc);
 }
 .vy-footer a {
-    color: rgba(255, 255, 255, 0.85);
+    color: rgba(245, 241, 233, 0.9);
     text-decoration: none;
 }
-.vy-footer a:hover {
-    color: var(--vy-or);
+.vy-footer a:hover,
+.vy-footer a:focus-visible {
+    color: var(--vy-sable);
 }
 .vy-footer .vy-lien-footer {
-    color: rgba(255, 255, 255, 0.85);
+    color: rgba(245, 241, 233, 0.9);
     font-size: inherit;
 }
 .vy-footer .vy-lien-footer:hover {
-    color: var(--vy-or);
+    color: var(--vy-sable);
 }
 .vy-footer .disabled {
-    color: rgba(255, 255, 255, 0.5);
+    color: rgba(245, 241, 233, 0.62);
 }
 .vy-footer .vy-slogan {
     font-size: 1rem;
+}
+.vy-footer hr {
+    border-color: rgba(var(--vy-sable-rgb), 0.35) !important;
+    opacity: 1;
 }
 
 /* ---- Administration ---- */
 /* Fond porté par la colonne : offcanvas-lg rend le menu transparent sur grand écran. */
 .vy-admin-sidebar,
 .vy-admin-colonne {
-    background: var(--vy-noir);
+    background: var(--vy-foret);
+}
+.vy-admin-colonne {
+    border-right: 2px solid var(--vy-sable);
 }
 .vy-admin-sidebar {
     min-height: 100%;
 }
+.vy-admin-sidebar .vy-marque {
+    color: var(--vy-sable);
+}
+.vy-admin-sidebar .vy-marque:hover {
+    color: var(--vy-sable-clair);
+}
 .vy-admin-sidebar .nav-link {
-    color: rgba(255, 255, 255, 0.8);
-    border-radius: 0.5rem;
+    color: rgba(245, 241, 233, 0.85);
+    border-radius: var(--vy-rayon-petit);
     padding: 0.55rem 0.9rem;
+    transition: color var(--vy-transition), background-color var(--vy-transition);
 }
 .vy-admin-sidebar .nav-link:hover,
 .vy-admin-sidebar .nav-link.active {
-    color: var(--vy-noir);
-    background: var(--vy-or);
+    color: var(--vy-anthracite);
+    background: var(--vy-sable);
 }
 .vy-admin-sidebar .nav-link.disabled {
-    color: rgba(255, 255, 255, 0.4);
+    color: rgba(245, 241, 233, 0.62);
+}
+.vy-admin-sidebar hr {
+    border-color: rgba(var(--vy-sable-rgb), 0.35) !important;
+    opacity: 1;
 }
 @media (min-width: 992px) {
     .vy-admin-sidebar {
@@ -368,14 +733,16 @@ h1, h2, h3, h4, .h1, .h2, .h3, .h4, .vy-titre, .navbar-brand {
     font-family: var(--vy-police-titre);
     font-size: clamp(4rem, 15vw, 8rem);
     line-height: 1;
-    color: var(--vy-or-texte);
+    color: var(--vy-foret);
 }
-
-/* ---- Formulaires ---- */
-.form-control:focus,
-.form-select:focus {
-    border-color: var(--vy-or);
-    box-shadow: 0 0 0 0.25rem rgba(212, 175, 55, 0.35);
+.vy-erreur-code::after {
+    content: '';
+    display: block;
+    width: 4rem;
+    height: 3px;
+    margin: 1rem auto 0;
+    border-radius: 3px;
+    background: var(--vy-sable);
 }
 
 /* Bouton favori (cœur) : formulaire POST, utilisable sans JavaScript. */
@@ -390,21 +757,47 @@ h1, h2, h3, h4, .h1, .h2, .h3, .h4, .vy-titre, .navbar-brand {
     height: 2.5rem;
     padding: 0;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.92);
-    color: var(--vy-noir, #0b0b0c);
+    background: rgba(255, 255, 255, 0.94);
+    color: var(--vy-foret);
     font-size: 1.35rem;
     line-height: 1;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+    box-shadow: 0 2px 8px rgba(var(--vy-foret-rgb), 0.2);
+    transition: color var(--vy-transition), background-color var(--vy-transition), transform var(--vy-transition);
 }
 .vy-favori:hover,
 .vy-favori:focus-visible {
-    background: #fff;
-    color: #c0392b;
+    background: var(--vy-blanc);
+    color: var(--vy-danger);
+    transform: scale(1.08);
+}
+/* Sur photo : halo blanc dans le décalage, puis contour vert forêt (12,33:1 sur le halo). */
+.vy-favori:focus-visible {
+    outline-color: var(--vy-foret);
+    box-shadow: 0 0 0 2px var(--vy-blanc);
 }
 .vy-favori.actif {
-    color: #c0392b;
+    color: var(--vy-danger);
 }
 .vy-favori-contour {
-    border: 1px solid rgba(0, 0, 0, 0.15);
+    border: 1px solid var(--vy-bordure);
     box-shadow: none;
+}
+
+/* ---- Mouvements réduits : aucune animation ni transition ---- */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+    .vy-carte:hover,
+    .vy-carte:hover .vy-carte-image,
+    .btn:not(.btn-link):hover,
+    .vy-favori:hover,
+    .vy-favori:focus-visible {
+        transform: none;
+    }
 }

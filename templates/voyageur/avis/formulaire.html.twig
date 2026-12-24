@@ -20,7 +20,7 @@
                 {{ form_row(form.note) }}
                 {{ form_row(form.commentaire) }}
                 <div class="d-flex gap-2">
-                    <button type="submit" class="btn btn-or">{{ avis ? 'Enregistrer' : 'Envoyer mon avis' }}</button>
+                    <button type="submit" class="btn btn-accent">{{ avis ? 'Enregistrer' : 'Envoyer mon avis' }}</button>
                     <a href="{{ path('app_reservation_show', {id: reservation.id}) }}" class="btn btn-outline-secondary">Annuler</a>
                 </div>
             {{ form_end(form) }}

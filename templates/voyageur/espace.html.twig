@@ -13,21 +13,21 @@
                 <div class="vy-carte p-4 h-100">
                     <h2 class="h5">Mes réservations</h2>
                     <p class="vy-prix fs-2 mb-2">{{ app.user.reservations|length }}</p>
-                    {{ ui.nav_link('app_reservation_index', 'Voir mes réservations', 'btn btn-sm btn-contour-or') }}
+                    {{ ui.nav_link('app_reservation_index', 'Voir mes réservations', 'btn btn-sm btn-contour') }}
                 </div>
             </div>
             <div class="col">
                 <div class="vy-carte p-4 h-100">
                     <h2 class="h5">Mes favoris</h2>
                     <p class="vy-prix fs-2 mb-2">{{ app.user.favoris|length }}</p>
-                    {{ ui.nav_link('app_favori_index', 'Voir mes favoris', 'btn btn-sm btn-contour-or') }}
+                    {{ ui.nav_link('app_favori_index', 'Voir mes favoris', 'btn btn-sm btn-contour') }}
                 </div>
             </div>
             <div class="col">
                 <div class="vy-carte p-4 h-100">
                     <h2 class="h5">Mon profil</h2>
                     <p class="text-body-secondary small">Coordonnées, photo, préférences et budget.</p>
-                    <a href="{{ path('app_profil') }}" class="btn btn-sm btn-noir">Modifier mon profil</a>
+                    <a href="{{ path('app_profil') }}" class="btn btn-sm btn-principal">Modifier mon profil</a>
                 </div>
             </div>
         </div>

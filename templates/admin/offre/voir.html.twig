@@ -14,7 +14,7 @@
             {% include 'components/_badge_statut.html.twig' with {statut: offre.statut} only %}
         </div>
         <div class="d-flex flex-wrap gap-2">
-            <a href="{{ path('app_admin_offre_edit', {id: offre.id}) }}" class="btn btn-noir">Modifier</a>
+            <a href="{{ path('app_admin_offre_edit', {id: offre.id}) }}" class="btn btn-principal">Modifier</a>
             {% if offre.estPubliable %}
                 {% include 'components/_bouton_post.html.twig' with {
                     action: path('app_admin_offre_publish', {id: offre.id}),

@@ -43,7 +43,7 @@
                         <h2 class="h5">Paiement</h2>
                         {% if paiement %}
                             <p class="small">Cette réservation fait partie du paiement n°{{ paiement.id }} ({{ paiement.statut.label|lower }}).</p>
-                            <a href="{{ path('app_paiement_show', {id: paiement.id}) }}" class="btn btn-or w-100 mb-2">Reprendre ce paiement</a>
+                            <a href="{{ path('app_paiement_show', {id: paiement.id}) }}" class="btn btn-accent w-100 mb-2">Reprendre ce paiement</a>
                             <p class="small text-body-secondary mb-2">Ou payez cette réservation seule :</p>
                         {% else %}
                             <p class="small">Vos places sont garanties une fois le paiement accepté.</p>
@@ -56,9 +56,9 @@
                             <select id="mode-paiement" name="mode" class="form-select" required>
                                 {% for mode in modes %}<option value="{{ mode.value }}">{{ mode.label }}</option>{% endfor %}
                             </select>
-                            <button type="submit" class="btn {{ paiement ? 'btn-outline-secondary' : 'btn-or' }}">Payer maintenant</button>
+                            <button type="submit" class="btn {{ paiement ? 'btn-outline-secondary' : 'btn-accent' }}">Payer maintenant</button>
                         </form>
-                        <a href="{{ path('app_offre_index') }}" class="btn btn-contour-or w-100 mt-2">Continuer mes réservations</a>
+                        <a href="{{ path('app_offre_index') }}" class="btn btn-contour w-100 mt-2">Continuer mes réservations</a>
                     </div>
                 {% endif %}
 
@@ -82,7 +82,7 @@
                     <div class="vy-carte p-4">
                         <h2 class="h5">Votre voyage est terminé</h2>
                         <p class="small">Partagez votre expérience avec les autres voyageurs.</p>
-                        <a href="{{ path('app_avis_new', {id: reservation.id}) }}" class="btn btn-or">Donner mon avis</a>
+                        <a href="{{ path('app_avis_new', {id: reservation.id}) }}" class="btn btn-accent">Donner mon avis</a>
                     </div>
                 {% endif %}
 

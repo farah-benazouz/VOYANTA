@@ -20,7 +20,7 @@
             <input type="search" id="filtre-q" name="q" value="{{ recherche }}" maxlength="100" class="form-control" placeholder="Nom, e-mail ou titre de l'offre">
         </div>
         <div class="col-auto d-flex align-items-end gap-2">
-            <button type="submit" class="btn btn-noir">Filtrer</button>
+            <button type="submit" class="btn btn-principal">Filtrer</button>
             {% if statut or recherche %}<a href="{{ path('app_admin_reservation_index') }}" class="btn btn-outline-secondary">Effacer</a>{% endif %}
         </div>
     </form>

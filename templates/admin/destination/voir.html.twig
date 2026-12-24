@@ -9,7 +9,7 @@
             <h1 class="h2 vy-section-titre mb-0">{{ destination.nom }}</h1>
         </div>
         <div class="d-flex flex-wrap gap-2">
-            <a href="{{ path('app_admin_destination_edit', {id: destination.id}) }}" class="btn btn-noir">Modifier</a>
+            <a href="{{ path('app_admin_destination_edit', {id: destination.id}) }}" class="btn btn-principal">Modifier</a>
             {% include 'components/_bouton_post.html.twig' with {
                 action: path('app_admin_destination_delete', {id: destination.id}),
                 jeton_id: 'supprimer-destination-' ~ destination.id,

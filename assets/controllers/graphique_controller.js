@@ -23,9 +23,13 @@ export default class extends Controller {
     };
 
     connect() {
-        const or = '#d4af37';
-        const couleurs = this.couleursValue.length > 0 ? this.couleursValue : [or];
+        // Palette Voyanta : vert forêt par défaut, séparateurs ivoire, texte anthracite.
+        const foret = '#123B35';
+        const couleurs = this.couleursValue.length > 0 ? this.couleursValue : [foret];
         const circulaire = this.typeValue === 'doughnut' || this.typeValue === 'pie';
+        const mouvementReduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        Chart.defaults.color = '#263238';
+        Chart.defaults.borderColor = '#DDD4C3';
 
         this.graphique = new Chart(this.element, {
             type: this.typeValue,
@@ -35,7 +39,7 @@ export default class extends Controller {
                     label: this.titreValue,
                     data: this.valeursValue,
                     backgroundColor: circulaire ? couleurs : couleurs[0],
-                    borderColor: circulaire ? '#ffffff' : couleurs[0],
+                    borderColor: circulaire ? '#F5F1E9' : couleurs[0],
                     borderWidth: circulaire ? 2 : 0,
                     borderRadius: circulaire ? 0 : 4,
                 }],
@@ -43,6 +47,7 @@ export default class extends Controller {
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
+                animation: mouvementReduit ? false : { duration: 600 },
                 plugins: { legend: { display: circulaire, position: 'bottom' } },
                 scales: circulaire ? {} : {
                     y: { beginAtZero: true, ticks: { precision: 0 } },

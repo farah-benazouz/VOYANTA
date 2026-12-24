@@ -40,9 +40,9 @@
                     <li class="nav-item">{{ ui.nav_link('app_login', 'Connexion') }}</li>
                     <li class="nav-item">
                         {% if route_exists('app_register') %}
-                            <a class="btn btn-or btn-sm px-3" href="{{ path('app_register') }}">Créer un compte</a>
+                            <a class="btn btn-accent btn-sm px-3" href="{{ path('app_register') }}">Créer un compte</a>
                         {% else %}
-                            <span class="btn btn-or btn-sm px-3 disabled" aria-disabled="true">Créer un compte</span>
+                            <span class="btn btn-accent btn-sm px-3 disabled" aria-disabled="true">Créer un compte</span>
                         {% endif %}
                     </li>
                 {% endif %}

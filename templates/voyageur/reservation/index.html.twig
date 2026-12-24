@@ -12,7 +12,7 @@
             </div>
             <div class="d-flex gap-2">
                 <a href="{{ path('app_paiement_index') }}" class="btn btn-outline-secondary">Mes paiements</a>
-                <a href="{{ path('app_offre_index') }}" class="btn btn-contour-or">Réserver une autre offre</a>
+                <a href="{{ path('app_offre_index') }}" class="btn btn-contour">Réserver une autre offre</a>
             </div>
         </div>
 
@@ -59,7 +59,7 @@
                                     <td>{% include 'components/_badge_statut.html.twig' with {statut: reservation.statut} only %}</td>
                                     <td class="text-end text-nowrap">
                                         {% if is_granted('AVIS_DONNER', reservation) %}
-                                            <a href="{{ path('app_avis_new', {id: reservation.id}) }}" class="btn btn-sm btn-or">Donner mon avis</a>
+                                            <a href="{{ path('app_avis_new', {id: reservation.id}) }}" class="btn btn-sm btn-accent">Donner mon avis</a>
                                         {% elseif reservation.avis %}
                                             <span class="badge {{ reservation.avis.approuve ? 'text-bg-success' : 'text-bg-warning' }}">{{ reservation.avis.approuve ? 'Avis publié' : 'En attente de validation' }}</span>
                                         {% endif %}
@@ -79,7 +79,7 @@
                                 {% for mode in modes %}<option value="{{ mode.value }}">{{ mode.label }}</option>{% endfor %}
                             </select>
                         </div>
-                        <button type="submit" class="btn btn-or">Payer la sélection</button>
+                        <button type="submit" class="btn btn-accent">Payer la sélection</button>
                         <p class="small text-body-secondary mb-0">Cochez une ou plusieurs réservations en attente : elles seront réglées par un seul paiement simulé.</p>
                     </div>
                 {% endif %}

@@ -49,14 +49,14 @@
                         {{ form_start(form_reservation, {attr: {novalidate: 'novalidate'}}) }}
                             {{ form_row(form_reservation.nombreVoyageurs) }}
                             <p class="small text-body-secondary">Le montant total est calculé à la validation : prix par voyageur × nombre de voyageurs.</p>
-                            <button type="submit" class="btn btn-or btn-lg w-100">Réserver</button>
+                            <button type="submit" class="btn btn-accent btn-lg w-100">Réserver</button>
                         {{ form_end(form_reservation) }}
                         <p class="small text-body-secondary text-center mt-2 mb-0">Les places sont garanties au paiement.</p>
                     {% elseif is_granted('ROLE_ADMIN') %}
                         <p class="small text-body-secondary mb-2">La réservation est réservée aux comptes voyageurs.</p>
                         <a href="{{ path('app_admin_offre_show', {id: offre.id}) }}" class="btn btn-outline-secondary w-100">Gérer cette offre</a>
                     {% else %}
-                        <a href="{{ path('app_offre_reserver', {id: offre.id}) }}" class="btn btn-or btn-lg w-100">Réserver</a>
+                        <a href="{{ path('app_offre_reserver', {id: offre.id}) }}" class="btn btn-accent btn-lg w-100">Réserver</a>
                         <p class="small text-body-secondary text-center mt-2 mb-0">Connexion ou inscription demandée avant de réserver.</p>
                     {% endif %}
                 </aside>

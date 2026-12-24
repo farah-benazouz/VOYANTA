@@ -67,7 +67,7 @@
                                 data-graphique-titre-value="Réservations"
                                 data-graphique-libelles-value="{{ par_statut|map(s => s.statut.label)|json_encode }}"
                                 data-graphique-valeurs-value="{{ par_statut|map(s => s.total)|json_encode }}"
-                                data-graphique-couleurs-value="{{ ['#f0ad4e', '#198754', '#dc3545']|json_encode }}"
+                                data-graphique-couleurs-value="{{ ['#D6A66B', '#123B35', '#A23B2A']|json_encode }}"
                                 role="img" aria-label="Répartition des réservations par statut"></canvas>
                     </div>
                     <ul class="list-unstyled small mt-3 mb-0" data-tableau="par-statut">
@@ -106,20 +106,22 @@
                         <h2 id="titre-dernieres" class="h5 mb-0">Dernières réservations</h2>
                         <a href="{{ path('app_admin_reservation_index') }}" class="small">Tout voir</a>
                     </div>
-                    <div class="table-responsive position-relative">
-                        <table class="table table-sm align-middle mb-0" data-tableau="dernieres">
-                            <tbody>
-                                {% for r in dernieres %}
-                                    <tr>
-                                        <td><a href="{{ path('app_admin_reservation_show', {id: r.id}) }}">n°{{ r.id }}</a></td>
-                                        <td>{{ r.voyageur.prenom }} {{ r.voyageur.nom }}<div class="small text-body-secondary">{{ r.offreVoyage.titre }}</div></td>
-                                        <td class="text-end text-nowrap">{{ ui.prix(r.montantTotal) }}</td>
-                                        <td>{% include 'components/_badge_statut.html.twig' with {statut: r.statut} only %}</td>
-                                    </tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
-                    </div>
+                    {# Présentation empilée : lisible dès 375 px, sans défilement horizontal. #}
+                    <ul class="list-unstyled mb-0 vy-liste-empilee" data-tableau="dernieres">
+                        {% for r in dernieres %}
+                            <li class="py-2">
+                                <div class="d-flex justify-content-between align-items-start gap-2">
+                                    <span class="fw-semibold">{{ r.voyageur.prenom }} {{ r.voyageur.nom }}</span>
+                                    {% include 'components/_badge_statut.html.twig' with {statut: r.statut} only %}
+                                </div>
+                                <div class="small text-body-secondary">{{ r.offreVoyage.titre }}</div>
+                                <div class="d-flex justify-content-between align-items-baseline gap-2 small">
+                                    <a href="{{ path('app_admin_reservation_show', {id: r.id}) }}">Réservation n°{{ r.id }}</a>
+                                    <span class="fw-semibold text-nowrap">{{ ui.prix(r.montantTotal) }}</span>
+                                </div>
+                            </li>
+                        {% endfor %}
+                    </ul>
                 </section>
             </div>
         </div>

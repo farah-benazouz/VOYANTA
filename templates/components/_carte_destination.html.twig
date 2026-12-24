@@ -13,7 +13,7 @@
         </h3>
         <p class="small mb-0 opacity-75">{{ destination.ville }}, {{ destination.pays }}</p>
         {% if destination.noteMoyenne is not null %}
-            <p class="small mb-0 mt-1" style="color: var(--vy-or-clair)">
+            <p class="small mb-0 mt-1 vy-note-claire">
                 <span aria-hidden="true">★</span> {{ destination.noteMoyenne|number_format(1, ',') }} / 5
                 <span class="visually-hidden">note moyenne</span>
             </p>

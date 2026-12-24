@@ -53,7 +53,7 @@
         {% include 'components/_liste_avis.html.twig' with {avis: avis, titre: 'Avis des voyageurs', afficher_offre: true} only %}
     </section>
 
-    <section class="py-5" style="background: var(--vy-creme-2)" aria-labelledby="titre-offres">
+    <section class="py-5 vy-fond-doux" aria-labelledby="titre-offres">
         <div class="container">
             <div class="d-flex flex-wrap align-items-end justify-content-between gap-2">
                 <div>
@@ -61,7 +61,7 @@
                     <h2 id="titre-offres" class="vy-section-titre">Offres pour {{ destination.nom }}</h2>
                 </div>
                 {% if offres is not empty %}
-                    <a href="{{ path('app_offre_index', {destination: destination.nom}) }}" class="btn btn-contour-or btn-sm mb-4">Rechercher parmi ces offres</a>
+                    <a href="{{ path('app_offre_index', {destination: destination.nom}) }}" class="btn btn-contour btn-sm mb-4">Rechercher parmi ces offres</a>
                 {% endif %}
             </div>
             {% if offres is empty %}

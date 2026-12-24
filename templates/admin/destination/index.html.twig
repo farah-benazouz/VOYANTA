@@ -8,7 +8,7 @@
             <p class="vy-surtitre mb-1">Administration</p>
             <h1 class="h2 vy-section-titre mb-0">Destinations</h1>
         </div>
-        <a href="{{ path('app_admin_destination_new') }}" class="btn btn-or">Nouvelle destination</a>
+        <a href="{{ path('app_admin_destination_new') }}" class="btn btn-accent">Nouvelle destination</a>
     </div>
 
     <form method="get" class="row g-2 mb-4" role="search" aria-label="Rechercher une destination">
@@ -17,7 +17,7 @@
             <input type="search" id="q" name="q" value="{{ recherche }}" maxlength="100" class="form-control" placeholder="Nom, ville ou pays…">
         </div>
         <div class="col-auto d-flex gap-2">
-            <button type="submit" class="btn btn-noir">Rechercher</button>
+            <button type="submit" class="btn btn-principal">Rechercher</button>
             {% if recherche %}<a href="{{ path('app_admin_destination_index') }}" class="btn btn-outline-secondary">Effacer</a>{% endif %}
         </div>
     </form>

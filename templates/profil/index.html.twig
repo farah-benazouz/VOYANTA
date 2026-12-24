@@ -6,7 +6,7 @@
     {% set utilisateur = app.user %}
     <section class="container py-5">
         <div class="d-flex flex-wrap align-items-center gap-3 mb-4">
-            <img src="{{ image_profil(utilisateur) }}" alt="Photo de profil de {{ utilisateur.prenom }}" class="rounded-circle border border-2" style="width: 5rem; height: 5rem; object-fit: cover; border-color: var(--vy-or) !important" width="80" height="80">
+            <img src="{{ image_profil(utilisateur) }}" alt="Photo de profil de {{ utilisateur.prenom }}" class="rounded-circle vy-avatar" width="80" height="80">
             <div>
                 <p class="vy-surtitre mb-1">{{ is_granted('ROLE_ADMIN') ? 'Administrateur' : 'Voyageur' }}</p>
                 <h1 class="h2 mb-0">{{ utilisateur.prenom }} {{ utilisateur.nom }}</h1>
@@ -29,7 +29,7 @@
                             {{ form_row(form_profil.preferences) }}
                             {{ form_row(form_profil.budgetMax) }}
                         {% endif %}
-                        <button type="submit" class="btn btn-noir">Enregistrer</button>
+                        <button type="submit" class="btn btn-principal">Enregistrer</button>
                     {{ form_end(form_profil) }}
                 </div>
             </div>
@@ -42,7 +42,7 @@
                         {{ form_row(form_mot_de_passe.nouveauMotDePasse.first) }}
                         {{ form_row(form_mot_de_passe.nouveauMotDePasse.second) }}
                         {{ form_errors(form_mot_de_passe.nouveauMotDePasse) }}
-                        <button type="submit" class="btn btn-contour-or">Changer le mot de passe</button>
+                        <button type="submit" class="btn btn-contour">Changer le mot de passe</button>
                     {{ form_end(form_mot_de_passe) }}
                 </div>
             </div>

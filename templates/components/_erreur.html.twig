@@ -9,9 +9,9 @@
             <h1 class="h2 mb-3">{{ titre }}</h1>
             <p class="text-body-secondary mb-4">{{ message }}</p>
             <div class="d-flex flex-wrap justify-content-center gap-2">
-                <a href="{{ path('app_home') }}" class="btn btn-noir">Retour à l'accueil</a>
+                <a href="{{ path('app_home') }}" class="btn btn-principal">Retour à l'accueil</a>
                 {% if route_exists('app_offre_index') %}
-                    <a href="{{ path('app_offre_index') }}" class="btn btn-contour-or">Voir les offres</a>
+                    <a href="{{ path('app_offre_index') }}" class="btn btn-contour">Voir les offres</a>
                 {% endif %}
             </div>
         </div>

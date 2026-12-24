@@ -52,7 +52,7 @@
         </div>
     </div>
     <div class="d-flex gap-2 mt-4">
-        <button type="submit" class="btn btn-or">{{ libelle_bouton }}</button>
+        <button type="submit" class="btn btn-accent">{{ libelle_bouton }}</button>
         <a href="{{ destination is defined and destination ? path('app_admin_destination_show', {id: destination.id}) : path('app_admin_destination_index') }}" class="btn btn-outline-secondary">Annuler</a>
     </div>
 {{ form_end(form) }}
