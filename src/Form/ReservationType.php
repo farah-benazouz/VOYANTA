@@ -18,7 +18,7 @@ final class ReservationType extends AbstractType
     {
         $builder->add('nombreVoyageurs', IntegerType::class, [
             'label' => 'Nombre de voyageurs',
-            'data' => 1,
+            'data' => $options['voyageurs_defaut'],
             'attr' => ['min' => 1, 'max' => min($options['places'], ReservationService::VOYAGEURS_MAX)],
             'invalid_message' => 'Indiquez un nombre entier de voyageurs.',
             'constraints' => [
@@ -38,7 +38,9 @@ final class ReservationType extends AbstractType
             'data_class' => null,
             'csrf_token_id' => 'reserver',
             'places' => ReservationService::VOYAGEURS_MAX,
+            'voyageurs_defaut' => 1,
         ]);
         $resolver->setAllowedTypes('places', 'int');
+        $resolver->setAllowedTypes('voyageurs_defaut', 'int');
     }
 }

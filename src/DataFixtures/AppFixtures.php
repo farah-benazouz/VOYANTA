@@ -35,6 +35,27 @@ final class AppFixtures extends Fixture
 {
     public const MOT_DE_PASSE = 'Voyanta@2026';
 
+    /**
+     * Photos supplémentaires d'une destination (src/DataFixtures/images/destinations/),
+     * après la photo principale <slug>.jpg.
+     */
+    private const PHOTOS_SUPPLEMENTAIRES = ['djerba' => ['djerba-2.jpg']];
+
+    /**
+     * Descriptions des offres de pack : ce qui est inclus y est écrit en toutes lettres.
+     */
+    private const DESCRIPTIONS_PACKS = [
+        'santorin-vip' => "Six jours sur l'île de Santorin, avec un service sur mesure.\n\n"
+            ."Inclus : suite avec vue sur la caldeira, transferts privés entre l'aéroport et l'hôtel, "
+            ."croisière privée au coucher du soleil, dîner gastronomique le premier soir et un accompagnateur disponible pendant tout le séjour.",
+        'paris-reveillon' => "Quatre nuits à Paris pour fêter la nouvelle année, du 29 décembre au 2 janvier.\n\n"
+            ."Inclus : hôtel en centre-ville avec petit déjeuner, dîner du réveillon le 31 décembre, "
+            ."croisière sur la Seine, transferts depuis la gare ou l'aéroport à l'arrivée et au départ.",
+        'djerba-bien-etre' => "Sept jours de repos à Djerba, entre plage et soins.\n\n"
+            ."Inclus : hôtel avec spa en pension complète, un soin par jour, accès libre au hammam et à la piscine, "
+            ."séance de yoga chaque matin et transferts entre l'aéroport et l'hôtel.",
+    ];
+
     private \DateTimeImmutable $aujourdhui;
 
     public function __construct(
@@ -122,7 +143,7 @@ final class AppFixtures extends Fixture
                 ->setCategorie($categorie)
                 ->setLocalisation($localisation)
                 ->setDescription($description)
-                ->setImages([$slug.'-1.svg', $slug.'-2.svg']);
+                ->setImages([$slug.'.jpg', ...(self::PHOTOS_SUPPLEMENTAIRES[$slug] ?? [])]);
             $manager->persist($destination);
             $destinations[$slug] = $destination;
         }
@@ -139,21 +160,31 @@ final class AppFixtures extends Fixture
     {
         $publiee = StatutOffre::PUBLIEE;
 
+        // Réveillon : prochain 29 décembre situé à au moins 7 jours, retour le 2 janvier suivant.
+        $departReveillon = $this->prochainDepartReveillon();
+        $reveillon = (int) $this->aujourdhui->diff($departReveillon)->days;
+        $retourReveillon = $departReveillon->setDate((int) $departReveillon->format('Y') + 1, 1, 2);
+        $dureeReveillon = (int) $departReveillon->diff($retourReveillon)->days;
+
         // clé => [titre, destination, type, prix, départ (jours depuis aujourd'hui), durée (jours), places, statut, image, disponible]
         $donnees = [
             // Publiées, à venir
-            'djerba-escapade' => ['Escapade à Djerba', 'djerba', 'Séjour', '890.00', 20, 7, 22, $publiee, null, true],
-            'cyclades' => ['Croisière dans les Cyclades', 'santorin', 'Croisière', '2450.00', 45, 8, 16, $publiee, 'croisiere-cyclades.svg', true],
-            'mont-blanc' => ['Trek du Mont-Blanc', 'chamonix', 'Randonnée', '1350.00', 60, 6, 12, $publiee, 'trek-mont-blanc.svg', true],
+            'djerba-escapade' => ['Escapade à Djerba', 'djerba', 'Séjour', '890.00', 20, 7, 22, $publiee, 'djerba-escapade.jpg', true],
+            'cyclades' => ['Croisière dans les Cyclades', 'santorin', 'Croisière', '2450.00', 45, 8, 16, $publiee, 'croisiere-cyclades.jpg', true],
+            'mont-blanc' => ['Trek du Mont-Blanc', 'chamonix', 'Randonnée', '1350.00', 60, 6, 12, $publiee, 'trek-mont-blanc.jpg', true],
             'paris-weekend' => ['Week-end à Paris', 'paris', 'City break', '690.00', 12, 3, 30, $publiee, null, true],
             'rome-antique' => ['Rome antique', 'rome', 'Circuit culturel', '1190.00', 35, 5, 20, $publiee, null, true],
-            'sahara' => ['Bivouac dans le Sahara', 'douz', 'Aventure', '980.00', 28, 4, 9, $publiee, 'bivouac-sahara.svg', true],
+            'sahara' => ['Bivouac dans le Sahara', 'douz', 'Aventure', '980.00', 28, 4, 9, $publiee, 'bivouac-sahara.jpg', true],
             'aurores' => ['Aurores boréales en Islande', 'reykjavik', 'Nature', '2890.00', 75, 7, 14, $publiee, null, true],
             'kyoto-temples' => ['Kyoto et ses temples', 'kyoto', 'Circuit culturel', '3200.00', 90, 10, 18, $publiee, null, true],
-            'santorin-duo' => ['Santorin en amoureux', 'santorin', 'Séjour', '1690.00', 50, 5, 8, $publiee, null, true],
+            'santorin-duo' => ['Santorin en amoureux', 'santorin', 'Voyage de noces', '1690.00', 50, 5, 8, $publiee, null, true],
             'ski-chamonix' => ['Ski à Chamonix', 'chamonix', 'Sport d\'hiver', '1490.00', 40, 7, 20, $publiee, null, true],
-            'djerba-famille' => ['Djerba en famille', 'djerba', 'Séjour', '1290.00', 100, 10, 25, $publiee, null, true],
+            'djerba-famille' => ['Djerba en famille', 'djerba', 'Famille', '1290.00', 100, 10, 25, $publiee, null, true],
             'paris-gourmand' => ['Paris gourmand', 'paris', 'Gastronomie', '840.00', 65, 4, 12, $publiee, null, true],
+            // Packs (description détaillée dans DESCRIPTIONS_PACKS)
+            'santorin-vip' => ['Santorin VIP', 'santorin', 'VIP', '3890.00', 55, 6, 6, $publiee, null, true],
+            'paris-reveillon' => ['Réveillon à Paris', 'paris', 'Réveillon', '1590.00', $reveillon, $dureeReveillon, 20, $publiee, null, true],
+            'djerba-bien-etre' => ['Bien-être à Djerba', 'djerba', 'Bien-être', '1190.00', 33, 7, 14, $publiee, null, true],
             // Publiées mais complètes
             'rome-express' => ['Rome express', 'rome', 'City break', '590.00', 18, 3, 0, $publiee, null, true],
             'festival-sahara' => ['Festival international du Sahara', 'douz', 'Festival', '760.00', 22, 4, 0, $publiee, null, true],
@@ -174,7 +205,7 @@ final class AppFixtures extends Fixture
             $offre = (new OffreVoyage())
                 ->setTitre($titre)
                 ->setType($type)
-                ->setDescription(sprintf(
+                ->setDescription(self::DESCRIPTIONS_PACKS[$cle] ?? sprintf(
                     '%s : %d jours à %s (%s). Hébergement, transferts sur place et accompagnement inclus.',
                     $titre,
                     $duree,
@@ -351,6 +382,20 @@ final class AppFixtures extends Fixture
         foreach (['destinations', 'offres'] as $dossier) {
             $filesystem->mirror(__DIR__.'/images/'.$dossier, $this->dossierUploads.'/'.$dossier);
         }
+    }
+
+    /**
+     * Prochain 29 décembre situé à au moins 7 jours du chargement.
+     */
+    private function prochainDepartReveillon(): \DateTimeImmutable
+    {
+        $annee = (int) $this->aujourdhui->format('Y');
+        $depart = $this->aujourdhui->setDate($annee, 12, 29);
+        if ($depart < $this->aujourdhui->modify('+7 days')) {
+            $depart = $depart->setDate($annee + 1, 12, 29);
+        }
+
+        return $depart;
     }
 
     private function jour(int $jours): \DateTimeImmutable

@@ -10,7 +10,8 @@
     <div class="position-relative">
         <img src="{{ image_offre(offre) }}" class="vy-carte-image" alt="{{ offre.titre }}" loading="lazy" width="600" height="400">
         <div class="position-absolute top-0 start-0 m-2 d-flex gap-1 flex-wrap">
-            <span class="badge text-bg-dark vy-badge">{{ offre.type }}</span>
+            {% include 'components/_badge_type.html.twig' with {type: offre.type} only %}
+            {% include 'components/_badge_depart_proche.html.twig' with {offre: offre} only %}
             {% if afficher_statut|default(false) %}
                 {% include 'components/_badge_statut.html.twig' with {statut: offre.statut} only %}
             {% endif %}

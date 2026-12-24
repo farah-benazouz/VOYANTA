@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Enum\CategorieDestination;
+use App\Offre\TypeOffre;
 use App\Repository\DestinationRepository;
 use App\Repository\OffreVoyageRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -24,6 +25,9 @@ final class HomeController extends AbstractController
             'recherche' => $recherche,
             'categorie' => $categorie,
             'categories' => CategorieDestination::cases(),
+            // Section « Nos packs » : clé => libellé, et nombre d'offres réservables par pack (une requête).
+            'packs' => TypeOffre::packs(),
+            'nombres_packs' => $offres->compterReservablesParType(array_values(TypeOffre::packs())),
         ]);
     }
 }

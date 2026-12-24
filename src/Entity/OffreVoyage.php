@@ -3,6 +3,7 @@
 namespace App\Entity;
 
 use App\Enum\StatutOffre;
+use App\Offre\TypeOffre;
 use App\Repository\OffreVoyageRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -13,6 +14,9 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ORM\Entity(repositoryClass: OffreVoyageRepository::class)]
 class OffreVoyage
 {
+    /** Un départ est « proche » s'il a lieu dans ce nombre de jours ou moins. */
+    public const JOURS_DEPART_PROCHE = 14;
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
@@ -168,6 +172,30 @@ class OffreVoyage
     public function estPubliable(?\DateTimeImmutable $maintenant = null): bool
     {
         return $this->statut !== StatutOffre::PUBLIEE && $this->aUnDepartFutur($maintenant);
+    }
+
+    /**
+     * Badge « Départ proche » : offre réservable dont le départ a lieu dans JOURS_DEPART_PROCHE jours ou moins.
+     * Calculé à l'affichage, jamais enregistré.
+     */
+    public function estDepartProche(?\DateTimeImmutable $maintenant = null): bool
+    {
+        if (!$this->estReservable($maintenant)) {
+            return false;
+        }
+
+        $aujourdhui = ($maintenant ?? new \DateTimeImmutable())->setTime(0, 0);
+
+        return $aujourdhui->diff($this->dateDepart->setTime(0, 0))->days <= self::JOURS_DEPART_PROCHE;
+    }
+
+    /**
+     * Nombre de voyageurs proposé dans le formulaire de réservation (modifiable) :
+     * 2 pour un voyage de noces si les places le permettent, sinon 1. Le prix reste par voyageur.
+     */
+    public function getNombreVoyageursParDefaut(): int
+    {
+        return $this->type === TypeOffre::VOYAGE_DE_NOCES && (int) $this->placesDisponibles >= 2 ? 2 : 1;
     }
 
     public function aUnDepartFutur(?\DateTimeImmutable $maintenant = null): bool

@@ -2,6 +2,7 @@
 
 namespace App\Form;
 
+use App\Offre\TypeOffre;
 use App\Recherche\CriteresRechercheOffres;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
@@ -9,6 +10,8 @@ use Symfony\Component\Form\Extension\Core\Type\DateType;
 use Symfony\Component\Form\Extension\Core\Type\NumberType;
 use Symfony\Component\Form\Extension\Core\Type\SearchType;
 use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\Form\FormEvent;
+use Symfony\Component\Form\FormEvents;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
 /**
@@ -64,6 +67,12 @@ final class RechercheOffresType extends AbstractType
                 'input' => 'datetime_immutable',
                 'invalid_message' => 'La date de retour n\'est pas valide.',
             ])
+            ->add('pack', ChoiceType::class, [
+                'label' => 'Pack',
+                'required' => false,
+                'placeholder' => 'Tous les packs',
+                'choices' => array_flip(TypeOffre::packs()),
+            ])
             ->add('tri', ChoiceType::class, [
                 'label' => 'Trier par',
                 'required' => false,
@@ -74,6 +83,17 @@ final class RechercheOffresType extends AbstractType
                 ],
                 'invalid_message' => 'Ce tri n\'existe pas.',
             ]);
+
+        // Un pack inconnu dans l'adresse (ancien lien, saisie à la main) est ignoré sans erreur :
+        // les autres filtres s'appliquent normalement.
+        $builder->addEventListener(FormEvents::PRE_SUBMIT, static function (FormEvent $event): void {
+            $donnees = $event->getData();
+            if (\is_array($donnees) && \array_key_exists('pack', $donnees)
+                && (!\is_string($donnees['pack']) || TypeOffre::libelleDuPack($donnees['pack']) === null)) {
+                unset($donnees['pack']);
+                $event->setData($donnees);
+            }
+        });
     }
 
     public function configureOptions(OptionsResolver $resolver): void

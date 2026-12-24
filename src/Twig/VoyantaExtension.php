@@ -6,6 +6,7 @@ use App\Entity\Destination;
 use App\Entity\OffreVoyage;
 use App\Entity\Utilisateur;
 use App\Entity\Voyageur;
+use App\Offre\TypeOffre;
 use App\Service\FavoriService;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Asset\Packages;
@@ -40,6 +41,9 @@ final class VoyantaExtension extends AbstractExtension
             new TwigFunction('image_offre', $this->imageOffre(...)),
             new TwigFunction('image_profil', $this->imageProfil(...)),
             new TwigFunction('est_favori', $this->estFavori(...)),
+            new TwigFunction('type_offre_icone', TypeOffre::icone(...)),
+            new TwigFunction('type_offre_est_pack', TypeOffre::estPack(...)),
+            new TwigFunction('type_offre_presentation', TypeOffre::presentation(...)),
         ];
     }
 

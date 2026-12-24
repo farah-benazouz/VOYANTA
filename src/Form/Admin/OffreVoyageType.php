@@ -4,10 +4,12 @@ namespace App\Form\Admin;
 
 use App\Entity\Destination;
 use App\Entity\OffreVoyage;
+use App\Offre\TypeOffre;
 use App\Repository\DestinationRepository;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
+use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\DateType;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
@@ -15,6 +17,8 @@ use Symfony\Component\Form\Extension\Core\Type\NumberType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\Form\FormEvent;
+use Symfony\Component\Form\FormEvents;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints as Assert;
 
@@ -33,11 +37,6 @@ final class OffreVoyageType extends AbstractType
                 'choice_label' => static fn (Destination $d): string => sprintf('%s (%s)', $d->getNom(), $d->getPays()),
                 'query_builder' => static fn (DestinationRepository $r) => $r->createQueryBuilder('d')->orderBy('d.nom', 'ASC'),
                 'placeholder' => 'Choisir une destination',
-            ])
-            ->add('type', TextType::class, [
-                'label' => 'Type d\'offre',
-                'empty_data' => '',
-                'help' => 'Par exemple : Séjour, Circuit culturel, Croisière…',
             ])
             ->add('description', TextareaType::class, ['label' => 'Description', 'empty_data' => '', 'attr' => ['rows' => 5]])
             ->add('prix', NumberType::class, [
@@ -81,6 +80,26 @@ final class OffreVoyageType extends AbstractType
                 ],
             ]);
 
+        // Liste fermée, vérifiée côté serveur par le ChoiceType. Une offre plus ancienne qui porte
+        // un type hors liste le garde comme choix possible : elle reste modifiable sans le perdre.
+        $builder->addEventListener(FormEvents::PRE_SET_DATA, static function (FormEvent $event): void {
+            $typeActuel = $event->getData()?->getType();
+            $choix = [
+                'Packs' => self::choix(TypeOffre::packs()),
+                'Types' => self::choix(TypeOffre::classiques()),
+            ];
+            if ($typeActuel !== null && $typeActuel !== '' && !TypeOffre::existe($typeActuel)) {
+                $choix['Ancien type'] = [$typeActuel => $typeActuel];
+            }
+
+            $event->getForm()->add('type', ChoiceType::class, [
+                'label' => 'Type d\'offre',
+                'placeholder' => 'Choisir un type',
+                'choices' => $choix,
+                'invalid_message' => 'Choisissez un type de la liste.',
+            ]);
+        });
+
         if ($options['image_existante']) {
             $builder->add('retirerImage', CheckboxType::class, [
                 'label' => 'Retirer l\'image actuelle (celle de la destination sera affichée)',
@@ -88,6 +107,16 @@ final class OffreVoyageType extends AbstractType
                 'required' => false,
             ]);
         }
+    }
+
+    /**
+     * @param array<string, string> $types
+     *
+     * @return array<string, string>
+     */
+    private static function choix(array $types): array
+    {
+        return array_combine(array_values($types), array_values($types));
     }
 
     public function configureOptions(OptionsResolver $resolver): void

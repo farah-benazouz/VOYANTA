@@ -104,6 +104,7 @@ final class OffreController extends AbstractController
         return $this->createForm(ReservationType::class, null, [
             'action' => $this->generateUrl('app_offre_reserver', ['id' => $offre->getId()]),
             'places' => (int) $offre->getPlacesDisponibles(),
+            'voyageurs_defaut' => $offre->getNombreVoyageursParDefaut(),
         ]);
     }
 

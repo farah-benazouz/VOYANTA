@@ -181,6 +181,82 @@ final class OffreAdminTest extends WebTestCase
         self::assertNull($this->em()->find(OffreVoyage::class, $id));
     }
 
+    public function testLeTypeEstUneListeDeroulanteAvecLesPacks(): void
+    {
+        $crawler = $this->client->request('GET', '/admin/offres/nouvelle');
+
+        self::assertSelectorExists('select[name="offre_voyage[type]"] optgroup[label="Packs"] option[value="Voyage de noces"]');
+        self::assertSelectorExists('select[name="offre_voyage[type]"] optgroup[label="Types"] option[value="City break"]');
+        self::assertCount(10, $crawler->filter('select[name="offre_voyage[type]"] option[value!=""]'));
+    }
+
+    public function testTypeHorsListeRefuseCoteServeur(): void
+    {
+        $destination = $this->creerDestination();
+        $crawler = $this->client->request('GET', '/admin/offres/nouvelle');
+        $form = $crawler->selectButton('Créer l\'offre')->form();
+        $valeurs = $form->getPhpValues();
+        $valeurs['offre_voyage'] = [
+            'titre' => 'Désert de Douz',
+            'destination' => (string) $destination->getId(),
+            'type' => 'Pack inventé',
+            'description' => 'Deux nuits sous tente dans le Sahara.',
+            'prix' => '320',
+            'dateDepart' => (new \DateTimeImmutable('+20 days'))->format('Y-m-d'),
+            'dateRetour' => (new \DateTimeImmutable('+23 days'))->format('Y-m-d'),
+            'placesDisponibles' => '10',
+        ] + $valeurs['offre_voyage'];
+
+        // Envoi direct : le navigateur ne proposerait pas cette valeur.
+        $this->client->request('POST', '/admin/offres/nouvelle', $valeurs);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextContains('body', 'Choisissez un type de la liste.');
+        self::assertNull($this->em()->getRepository(OffreVoyage::class)->findOneBy(['titre' => 'Désert de Douz']));
+    }
+
+    public function testTypeObligatoire(): void
+    {
+        $destination = $this->creerDestination();
+
+        $this->soumettreNouvelleOffre([
+            'offre_voyage[destination]' => (string) $destination->getId(),
+            'offre_voyage[type]' => '',
+        ]);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextContains('body', 'Le type est obligatoire.');
+    }
+
+    public function testAncienTypeHorsListeConserveALaModification(): void
+    {
+        // creerOffre() utilise le type « Circuit », absent de la liste actuelle.
+        $offre = $this->creerOffre($this->creerDestination());
+
+        $crawler = $this->client->request('GET', '/admin/offres/'.$offre->getId().'/modifier');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('select[name="offre_voyage[type]"] optgroup[label="Ancien type"] option[value="Circuit"][selected]');
+
+        $this->client->submit($crawler->selectButton('Enregistrer')->form(['offre_voyage[titre]' => 'Oasis et chotts, nouvelle édition']));
+
+        self::assertResponseRedirects('/admin/offres/'.$offre->getId());
+        $this->em()->clear();
+        $offre = $this->em()->getRepository(OffreVoyage::class)->find($offre->getId());
+        self::assertSame('Circuit', $offre->getType());
+        self::assertSame('Oasis et chotts, nouvelle édition', $offre->getTitre());
+    }
+
+    public function testUnAncienTypeNEstPasProposeAUneAutreOffre(): void
+    {
+        $offre = $this->creerOffre($this->creerDestination());
+        $offre->setType('Séjour');
+        $this->em()->flush();
+
+        $this->client->request('GET', '/admin/offres/'.$offre->getId().'/modifier');
+
+        self::assertSelectorNotExists('optgroup[label="Ancien type"]');
+    }
+
     /**
      * @param array<string, string> $valeurs
      */

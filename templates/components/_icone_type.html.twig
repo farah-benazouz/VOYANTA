@@ -1,0 +1,30 @@
+{#
+    Icône d'un type d'offre (décorative : le texte du type est toujours affiché à côté).
+    Paramètres : icone (nom donné par TypeOffre), taille (défaut 16).
+#}
+{% set taille = taille|default(16) %}
+<svg xmlns="http://www.w3.org/2000/svg" width="{{ taille }}" height="{{ taille }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="vy-icone">
+    {%- if icone == 'couronne' -%}
+        <path d="M3 18h18M4 15l-1-9 5 4 4-6 4 6 5-4-1 9z"/>
+    {%- elseif icone == 'etoile' -%}
+        <path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/>
+    {%- elseif icone == 'coeur' -%}
+        <path d="M20.8 5.6a5 5 0 0 0-7.1 0L12 7.3l-1.7-1.7a5 5 0 0 0-7.1 7.1L12 21.5l8.8-8.8a5 5 0 0 0 0-7.1z"/>
+    {%- elseif icone == 'famille' -%}
+        <circle cx="8" cy="6" r="2.5"/><circle cx="17" cy="9" r="2"/><path d="M3.5 20v-4a4.5 4.5 0 0 1 9 0v4M14 20v-3a3 3 0 0 1 6 0v3"/>
+    {%- elseif icone == 'feuille' -%}
+        <path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15M5 19l7-7"/>
+    {%- elseif icone == 'boussole' -%}
+        <circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>
+    {%- elseif icone == 'soleil' -%}
+        <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
+    {%- elseif icone == 'colonne' -%}
+        <path d="M3 21h18M5 21V10M10 21V10M14 21V10M19 21V10M2 10h20L12 3z"/>
+    {%- elseif icone == 'bateau' -%}
+        <path d="M3 17l2 3h14l2-3zM6 17V9h12v8M12 9V4l4 3"/>
+    {%- elseif icone == 'immeuble' -%}
+        <path d="M4 21V5l7-2v18M11 21V9l9 3v9M2 21h20M7 8h1M7 12h1M7 16h1M15 15h1M15 18h1"/>
+    {%- elseif icone == 'horloge' -%}
+        <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
+    {%- endif -%}
+</svg>

@@ -20,7 +20,11 @@
         <div class="row g-4 g-lg-5">
             <div class="col-lg-7">
                 <img src="{{ image_offre(offre) }}" alt="{{ offre.titre }}" class="w-100 rounded-3 object-fit-cover mb-4" style="aspect-ratio: 3 / 2" width="900" height="600">
-                <p class="vy-surtitre mb-1">{{ offre.type }} · {{ destination.ville }}, {{ destination.pays }}</p>
+                <div class="d-flex flex-wrap gap-2 mb-2">
+                    {% include 'components/_badge_type.html.twig' with {type: offre.type} only %}
+                    {% include 'components/_badge_depart_proche.html.twig' with {offre: offre} only %}
+                </div>
+                <p class="vy-surtitre mb-1">{{ destination.ville }}, {{ destination.pays }}</p>
                 <div class="d-flex align-items-start justify-content-between gap-3 mb-3">
                     <h1 class="h2 mb-0">{{ offre.titre }}</h1>
                     {% include 'components/_bouton_favori.html.twig' with {offre: offre, classe: 'vy-favori-contour'} only %}

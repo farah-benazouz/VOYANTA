@@ -34,6 +34,9 @@ final class CriteresRechercheOffres
     #[Assert\GreaterThanOrEqual(propertyPath: 'departDu', message: 'La date de retour doit être après la date de départ.')]
     public ?\DateTimeImmutable $retourAu = null;
 
+    /** Clé d'un pack (voir TypeOffre::packs()). Une clé inconnue est ignorée par le formulaire. */
+    public ?string $pack = null;
+
     #[Assert\Choice(choices: [self::TRI_PRIX_CROISSANT, self::TRI_PRIX_DECROISSANT], message: 'Ce tri n\'existe pas.')]
     public ?string $tri = null;
 
@@ -41,6 +44,7 @@ final class CriteresRechercheOffres
     {
         return trim((string) $this->destination) === '' && trim((string) $this->pays) === ''
             && $this->prixMin === null && $this->prixMax === null
-            && $this->departDu === null && $this->retourAu === null;
+            && $this->departDu === null && $this->retourAu === null
+            && $this->pack === null;
     }
 }

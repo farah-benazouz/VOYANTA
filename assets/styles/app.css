@@ -326,6 +326,63 @@ a {
     letter-spacing: 0.02em;
 }
 
+/* ---- Types d'offre et packs ----
+   Contrastes du texte : blanc sur forêt 12,3:1 ; blanc sur neutre 6,9:1 ;
+   forêt sur ivoire 2 9,7:1 ; anthracite sur sable 6,0:1. */
+.vy-badge-type,
+.vy-badge-depart {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+.vy-badge-pack {
+    background-color: var(--vy-foret);
+    color: var(--vy-blanc);
+    border: 1px solid var(--vy-sable);
+}
+.vy-badge-classique {
+    background-color: var(--vy-ivoire-2);
+    color: var(--vy-foret);
+}
+.vy-badge-ancien {
+    background-color: var(--vy-neutre);
+    color: var(--vy-blanc);
+}
+.vy-badge-depart {
+    background-color: var(--vy-sable);
+    color: var(--vy-anthracite);
+}
+.vy-icone {
+    flex-shrink: 0;
+}
+.vy-carte-pack {
+    position: relative;
+}
+.vy-carte-pack h3 {
+    font-family: var(--vy-police-titre);
+    color: var(--vy-foret);
+}
+.vy-carte-pack-icone {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    background-color: var(--vy-foret);
+    color: var(--vy-sable);
+}
+.vy-carte-pack-nombre {
+    color: var(--vy-foret);
+}
+.vy-carte-pack:has(a:focus-visible) {
+    outline: 3px solid var(--vy-foret);
+    outline-offset: 2px;
+}
+.vy-carte-pack a:focus-visible {
+    outline: none;
+}
+
 /* ---- Alertes ---- */
 .alert {
     border-radius: var(--vy-rayon-petit);
@@ -451,27 +508,69 @@ a {
     border-color: rgba(var(--vy-sable-rgb), 0.7);
 }
 
-/* ---- Accueil : grande image ---- */
+/* ---- Accueil : grande image ----
+   Photo plein écran (Oia, Santorin) sous un voile vert très foncé (#0A2420).
+   Le voile atteint au moins 0,88 d'opacité partout où il y a du texte : même sur un pixel blanc,
+   le blanc reste à 10,9:1 et le sable à 5,1:1 (calcul sur le pire cas, une photo toute blanche). */
 .vy-hero {
     position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
     color: var(--vy-blanc);
     background-color: var(--vy-foret-fonce);
-    background-size: cover;
-    background-position: center;
-    padding: 5rem 0 6rem;
+    overflow: hidden;
 }
+.vy-hero-image {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    /* Le village occupe le centre et le bas de la photo : on garde ce point visible à toutes les largeurs. */
+    object-position: 58% 85%;
+}
+/* Mobile et tablette : texte en haut, voile dense en haut, plus léger au milieu pour laisser voir le village,
+   puis dense en bas sous le formulaire. */
 .vy-hero::before {
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(180deg, rgba(14, 47, 42, 0.55) 0%, rgba(14, 47, 42, 0.8) 100%);
+    z-index: -1;
+    background: linear-gradient(180deg,
+        rgba(10, 36, 32, 0.9) 0%,
+        rgba(10, 36, 32, 0.88) 62%,
+        rgba(10, 36, 32, 0.5) 76%,
+        rgba(10, 36, 32, 0.8) 100%);
 }
-.vy-hero > .container {
-    position: relative;
+/* Ordinateur : texte à gauche, voile dense sur la moitié gauche, puis le village à droite. */
+@media (min-width: 992px) {
+    .vy-hero::before {
+        background:
+            linear-gradient(0deg, rgba(10, 36, 32, 0.75) 0%, rgba(10, 36, 32, 0) 40%),
+            linear-gradient(90deg,
+                rgba(10, 36, 32, 0.92) 0%,
+                rgba(10, 36, 32, 0.88) 52%,
+                rgba(10, 36, 32, 0.45) 72%,
+                rgba(10, 36, 32, 0.2) 100%);
+    }
+}
+.vy-hero-contenu {
+    flex: 1 0 auto;
+    display: flex;
+    align-items: center;
+    padding-top: 3rem;
+    padding-bottom: 2rem;
 }
 .vy-hero h1 {
     color: var(--vy-blanc);
-    font-size: clamp(2.2rem, 6vw, 4rem);
+    font-size: clamp(2.6rem, 7vw, 5rem);
+    line-height: 1.05;
+}
+.vy-hero-bas {
+    padding-bottom: 2rem;
 }
 .vy-slogan {
     color: var(--vy-sable);

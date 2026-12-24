@@ -1,0 +1,10 @@
+{#
+    Badge du type d'une offre : icône et texte pour un type de la liste (pack ou type classique),
+    texte seul pour un ancien type hors liste.
+    Paramètres : type (string).
+#}
+{% set icone = type_offre_icone(type) %}
+<span class="badge vy-badge vy-badge-type {{ type_offre_est_pack(type) ? 'vy-badge-pack' : (icone ? 'vy-badge-classique' : 'vy-badge-ancien') }}">
+    {%- if icone %}{% include 'components/_icone_type.html.twig' with {icone: icone, taille: 14} only %} {% endif -%}
+    {{ type }}
+</span>

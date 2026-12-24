@@ -1,0 +1,9 @@
+{#
+    Badge « Départ proche » : calculé par OffreVoyage::estDepartProche(), jamais enregistré.
+    Paramètres : offre (OffreVoyage).
+#}
+{% if offre.estDepartProche %}
+    <span class="badge vy-badge vy-badge-depart">
+        {%- include 'components/_icone_type.html.twig' with {icone: 'horloge', taille: 14} only %} Départ proche
+    </span>
+{% endif %}

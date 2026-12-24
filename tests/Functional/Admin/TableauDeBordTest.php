@@ -101,7 +101,7 @@ final class TableauDeBordTest extends WebTestCase
         self::assertSame(['Alpha', 'Bêta'], $crawler->filter('[data-tableau="top-destinations"] a')->each(static fn ($n): string => $n->text()));
         self::assertCount(2, $crawler->filter('canvas[data-controller="graphique"]'));
         self::assertSame(12, \count(json_decode((string) $crawler->filter('canvas')->first()->attr('data-graphique-valeurs-value'), true)));
-        self::assertCount(5, $crawler->filter('[data-tableau="dernieres"] tr'));
+        self::assertCount(5, $crawler->filter('[data-tableau="dernieres"] > li'));
     }
 
     public function testInterditAuVoyageur(): void

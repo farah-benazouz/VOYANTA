@@ -157,6 +157,32 @@ final class OffreVoyageTest extends TestCase
         self::assertFalse((new OffreVoyage())->estPubliable($this->maintenant()));
     }
 
+    public function testDepartProcheA14JoursMaisPasA15(): void
+    {
+        $offre = $this->offreReservable();
+
+        self::assertTrue($offre->setDateDepart(new \DateTimeImmutable('2027-03-24'))->estDepartProche($this->maintenant()));
+        self::assertFalse($offre->setDateDepart(new \DateTimeImmutable('2027-03-25'))->estDepartProche($this->maintenant()));
+    }
+
+    public function testPasDeDepartProcheSiLOffreNEstPasReservable(): void
+    {
+        $offre = $this->offreReservable()->setDateDepart(new \DateTimeImmutable('2027-03-20'));
+
+        self::assertFalse((clone $offre)->setPlacesDisponibles(0)->estDepartProche($this->maintenant()));
+        self::assertFalse((clone $offre)->setStatut(StatutOffre::BROUILLON)->estDepartProche($this->maintenant()));
+        self::assertFalse((clone $offre)->setDateDepart(new \DateTimeImmutable('2027-03-10'))->estDepartProche($this->maintenant()));
+    }
+
+    public function testDeuxVoyageursProposesPourUnVoyageDeNoces(): void
+    {
+        $offre = $this->offreReservable()->setType('Voyage de noces');
+        self::assertSame(2, $offre->getNombreVoyageursParDefaut());
+
+        self::assertSame(1, $offre->setPlacesDisponibles(1)->getNombreVoyageursParDefaut());
+        self::assertSame(1, $this->offreReservable()->setType('Famille')->getNombreVoyageursParDefaut());
+    }
+
     private function offreReservable(): OffreVoyage
     {
         $destination = (new Destination())->setImages(['destination1.jpg', 'destination2.jpg']);

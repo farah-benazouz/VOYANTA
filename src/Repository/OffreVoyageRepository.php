@@ -6,6 +6,7 @@ use App\Entity\Destination;
 use App\Entity\OffreVoyage;
 use App\Enum\CategorieDestination;
 use App\Enum\StatutOffre;
+use App\Offre\TypeOffre;
 use App\Recherche\CriteresRechercheOffres;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\DBAL\Types\Types;
@@ -81,6 +82,11 @@ class OffreVoyageRepository extends ServiceEntityRepository
             $qb->andWhere('o.dateRetour <= :retourAu')->setParameter('retourAu', $criteres->retourAu, Types::DATE_IMMUTABLE);
         }
 
+        $pack = TypeOffre::libelleDuPack($criteres->pack);
+        if ($pack !== null) {
+            $qb->andWhere('o.type = :pack')->setParameter('pack', $pack);
+        }
+
         match ($criteres->tri) {
             CriteresRechercheOffres::TRI_PRIX_CROISSANT => $qb->orderBy('o.prix', 'ASC'),
             CriteresRechercheOffres::TRI_PRIX_DECROISSANT => $qb->orderBy('o.prix', 'DESC'),
@@ -89,6 +95,36 @@ class OffreVoyageRepository extends ServiceEntityRepository
 
         // Ordre stable entre les pages pour les offres de même prix ou de même date.
         return $qb->addOrderBy('o.dateDepart', 'ASC')->addOrderBy('o.id', 'ASC');
+    }
+
+    /**
+     * Nombre d'offres réservables (RG12) pour chacun des types demandés, en une seule requête.
+     * Les types sans offre réservable sont absents du résultat.
+     *
+     * @param list<string> $types libellés enregistrés dans OffreVoyage.type
+     *
+     * @return array<string, int> libellé => nombre
+     */
+    public function compterReservablesParType(array $types): array
+    {
+        if ($types === []) {
+            return [];
+        }
+
+        $lignes = $this->requeteVisibles()
+            ->select('o.type AS type', 'COUNT(o.id) AS nombre')
+            ->andWhere('o.type IN (:types)')
+            ->setParameter('types', $types)
+            ->groupBy('o.type')
+            ->getQuery()
+            ->getArrayResult();
+
+        $nombres = [];
+        foreach ($lignes as $ligne) {
+            $nombres[$ligne['type']] = (int) $ligne['nombre'];
+        }
+
+        return $nombres;
     }
 
     /**
