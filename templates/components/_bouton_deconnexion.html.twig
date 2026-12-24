@@ -1,0 +1,8 @@
+{#
+    Déconnexion en POST avec jeton CSRF (security.yaml : logout.enable_csrf).
+    Paramètre : classe (classes CSS du bouton).
+#}
+<form method="post" action="{{ path('app_logout') }}" class="m-0">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token('deconnexion') }}">
+    <button type="submit" class="{{ classe|default('btn btn-link') }}">Déconnexion</button>
+</form>

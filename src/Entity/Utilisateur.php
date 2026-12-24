@@ -186,7 +186,8 @@ abstract class Utilisateur implements UserInterface, PasswordAuthenticatedUserIn
 
     public function setEmail(string $email): static
     {
-        $this->email = $email;
+        // Normalisé pour que l'unicité (RG01) ne dépende pas des majuscules ou des espaces.
+        $this->email = mb_strtolower(trim($email));
         return $this;
     }
 

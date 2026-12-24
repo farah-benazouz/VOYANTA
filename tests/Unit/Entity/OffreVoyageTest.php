@@ -122,6 +122,41 @@ final class OffreVoyageTest extends TestCase
         self::assertNull((new OffreVoyage())->getImageAffichee());
     }
 
+    public function testBrouillonAvecDepartFuturEstPubliable(): void
+    {
+        $offre = $this->offreReservable()->setStatut(StatutOffre::BROUILLON);
+
+        self::assertTrue($offre->estPubliable($this->maintenant()));
+    }
+
+    public function testOffreArchiveeAvecDepartFuturPeutEtreRepubliee(): void
+    {
+        $offre = $this->offreReservable()->setStatut(StatutOffre::ARCHIVEE);
+
+        self::assertTrue($offre->estPubliable($this->maintenant()));
+    }
+
+    public function testOffreDejaPublieeNEstPasPubliable(): void
+    {
+        self::assertFalse($this->offreReservable()->estPubliable($this->maintenant()));
+    }
+
+    public function testOffreAvecDepartPasseOuAujourdHuiNEstPasPubliable(): void
+    {
+        $offre = $this->offreReservable()->setStatut(StatutOffre::BROUILLON);
+
+        $offre->setDateDepart($this->maintenant()->modify('-1 day'));
+        self::assertFalse($offre->estPubliable($this->maintenant()));
+
+        $offre->setDateDepart($this->maintenant()->setTime(0, 0));
+        self::assertFalse($offre->estPubliable($this->maintenant()));
+    }
+
+    public function testOffreSansDateDeDepartNEstPasPubliable(): void
+    {
+        self::assertFalse((new OffreVoyage())->estPubliable($this->maintenant()));
+    }
+
     private function offreReservable(): OffreVoyage
     {
         $destination = (new Destination())->setImages(['destination1.jpg', 'destination2.jpg']);

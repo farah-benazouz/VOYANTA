@@ -1,0 +1,40 @@
+{% extends 'admin/base.html.twig' %}
+{% import 'components/_macros.html.twig' as ui %}
+
+{% block title %}Annuler la réservation n°{{ reservation.id }}{% endblock %}
+
+{% block body %}
+    <p class="vy-surtitre mb-1"><a href="{{ path('app_admin_reservation_show', {id: reservation.id}) }}">Réservation n°{{ reservation.id }}</a></p>
+    <h1 class="h2 vy-section-titre">Confirmer l'annulation</h1>
+
+    <div class="vy-carte p-4" style="max-width: 40rem">
+        <p>
+            Réservation n°{{ reservation.id }} de {{ reservation.voyageur.prenom }} {{ reservation.voyageur.nom }}
+            pour « {{ reservation.offreVoyage.titre }} » (départ le {{ reservation.offreVoyage.dateDepart|date('d/m/Y') }}),
+            actuellement {{ reservation.statut.label|lower }}.
+        </p>
+        <dl class="row">
+            <dt class="col-sm-6">Places rendues à l'offre</dt><dd class="col-sm-6">{{ apercu.placesRendues }}</dd>
+            <dt class="col-sm-6">Montant remboursé</dt><dd class="col-sm-6">{{ ui.prix(apercu.montantRembourse) }}</dd>
+            {% if reservation.paiement %}
+                <dt class="col-sm-6">Paiement n°{{ reservation.paiement.id }} après annulation</dt>
+                <dd class="col-sm-6">
+                    {% if apercu.paiementSupprime %}
+                        supprimé (il ne couvre plus aucune réservation)
+                    {% elseif apercu.statutPaiement %}
+                        {{ apercu.statutPaiement.label }}{% if apercu.montantRembourseSurLePaiement != '0.00' %}, {{ ui.prix(apercu.montantRembourseSurLePaiement) }} remboursés au total{% endif %}
+                    {% endif %}
+                </dd>
+            {% endif %}
+        </dl>
+        <div class="d-flex gap-2">
+            {% include 'components/_bouton_post.html.twig' with {
+                action: path('app_admin_reservation_annuler', {id: reservation.id}),
+                jeton_id: 'admin-annuler-reservation-' ~ reservation.id,
+                libelle: 'Confirmer l\'annulation',
+                classe: 'btn btn-danger',
+            } only %}
+            <a href="{{ path('app_admin_reservation_show', {id: reservation.id}) }}" class="btn btn-outline-secondary">Retour</a>
+        </div>
+    </div>
+{% endblock %}

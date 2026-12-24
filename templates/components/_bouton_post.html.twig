@@ -1,0 +1,8 @@
+{#
+    Action en POST protégée par un jeton CSRF (suppression, publication, archivage…).
+    Paramètres : action (URL), jeton_id, libelle, classe (optionnel), confirmation (optionnel, demandée par Turbo).
+#}
+<form method="post" action="{{ action }}" class="d-inline m-0"{% if confirmation|default %} data-turbo-confirm="{{ confirmation }}"{% endif %}>
+    <input type="hidden" name="_token" value="{{ csrf_token(jeton_id) }}">
+    <button type="submit" class="{{ classe|default('btn btn-sm btn-outline-secondary') }}">{{ libelle }}</button>
+</form>

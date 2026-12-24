@@ -1,0 +1,29 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ avis ? 'Modifier mon avis' : 'Donner mon avis' }}{% endblock %}
+
+{% block body %}
+    {% set offre = reservation.offreVoyage %}
+    <section class="container py-5" style="max-width: 46rem">
+        <p class="vy-surtitre mb-1"><a href="{{ path('app_reservation_show', {id: reservation.id}) }}">Réservation n°{{ reservation.id }}</a></p>
+        <h1 class="h2 vy-section-titre">{{ avis ? 'Modifier mon avis' : 'Donner mon avis' }}</h1>
+        <p class="text-body-secondary">
+            « {{ offre.titre }} », du {{ offre.dateDepart|date('d/m/Y') }} au {{ offre.dateRetour|date('d/m/Y') }}.
+        </p>
+        {% if avis and avis.approuve %}
+            <div class="alert alert-info">Cet avis est publié. Une fois modifié, il repassera en attente de validation.</div>
+        {% endif %}
+
+        <div class="vy-carte p-4">
+            {{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
+                {{ form_errors(form) }}
+                {{ form_row(form.note) }}
+                {{ form_row(form.commentaire) }}
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-or">{{ avis ? 'Enregistrer' : 'Envoyer mon avis' }}</button>
+                    <a href="{{ path('app_reservation_show', {id: reservation.id}) }}" class="btn btn-outline-secondary">Annuler</a>
+                </div>
+            {{ form_end(form) }}
+        </div>
+    </section>
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends 'admin/base.html.twig' %}
+{% import 'components/_macros.html.twig' as ui %}
+
+{% block title %}Réservations{% endblock %}
+
+{% block body %}
+    <p class="vy-surtitre mb-1">Administration</p>
+    <h1 class="h2 vy-section-titre">Réservations</h1>
+
+    <form method="get" class="row g-2 mb-4" aria-label="Filtrer les réservations">
+        <div class="col-sm-4 col-lg-3">
+            <label for="filtre-statut" class="form-label small mb-1">Statut</label>
+            <select id="filtre-statut" name="statut" class="form-select">
+                <option value="">Tous</option>
+                {% for s in statuts %}<option value="{{ s.value }}"{{ statut == s ? ' selected' }}>{{ s.label }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="col-sm-8 col-lg-5">
+            <label for="filtre-q" class="form-label small mb-1">Voyageur ou offre</label>
+            <input type="search" id="filtre-q" name="q" value="{{ recherche }}" maxlength="100" class="form-control" placeholder="Nom, e-mail ou titre de l'offre">
+        </div>
+        <div class="col-auto d-flex align-items-end gap-2">
+            <button type="submit" class="btn btn-noir">Filtrer</button>
+            {% if statut or recherche %}<a href="{{ path('app_admin_reservation_index') }}" class="btn btn-outline-secondary">Effacer</a>{% endif %}
+        </div>
+    </form>
+
+    {% if pagination.elements is empty %}
+        {% include 'components/_etat_vide.html.twig' with {titre: statut or recherche ? 'Aucune réservation pour ces filtres' : 'Aucune réservation'} only %}
+    {% else %}
+        <p class="small text-body-secondary">{{ pagination.total }} réservation{{ pagination.total > 1 ? 's' }}</p>
+        <div class="table-responsive vy-carte">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">N°</th>
+                        <th scope="col">Voyageur</th>
+                        <th scope="col">Offre</th>
+                        <th scope="col" class="d-none d-lg-table-cell text-center">Voyageurs</th>
+                        <th scope="col" class="d-none d-md-table-cell text-end">Montant</th>
+                        <th scope="col">Statut</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in pagination.elements %}
+                        <tr>
+                            <td><a href="{{ path('app_admin_reservation_show', {id: r.id}) }}" class="fw-semibold">{{ r.id }}</a></td>
+                            <td>{{ r.voyageur.prenom }} {{ r.voyageur.nom }}<div class="small text-body-secondary">{{ r.voyageur.email }}</div></td>
+                            <td>{{ r.offreVoyage.titre }}<div class="small text-body-secondary">départ le {{ r.offreVoyage.dateDepart|date('d/m/Y') }}</div></td>
+                            <td class="d-none d-lg-table-cell text-center">{{ r.nombreVoyageurs }}</td>
+                            <td class="d-none d-md-table-cell text-end text-nowrap">{{ ui.prix(r.montantTotal) }}</td>
+                            <td>{% include 'components/_badge_statut.html.twig' with {statut: r.statut} only %}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include 'components/_pagination.html.twig' with {
+            page: pagination.page, pages: pagination.pages, route: 'app_admin_reservation_index',
+            params: {statut: statut ? statut.value : null, q: recherche ?: null}|filter(v => v is not null),
+        } only %}
+    {% endif %}
+{% endblock %}

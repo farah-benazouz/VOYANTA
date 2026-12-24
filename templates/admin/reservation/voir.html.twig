@@ -1,0 +1,43 @@
+{% extends 'admin/base.html.twig' %}
+{% import 'components/_macros.html.twig' as ui %}
+
+{% block title %}Réservation n°{{ reservation.id }}{% endblock %}
+
+{% block body %}
+    {% set offre = reservation.offreVoyage %}
+    <div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-4">
+        <div>
+            <p class="vy-surtitre mb-1"><a href="{{ path('app_admin_reservation_index') }}">Réservations</a></p>
+            <h1 class="h2 vy-section-titre mb-1">Réservation n°{{ reservation.id }}</h1>
+            {% include 'components/_badge_statut.html.twig' with {statut: reservation.statut} only %}
+        </div>
+        {% if motif_refus_annulation is null %}
+            <a href="{{ path('app_admin_reservation_annuler', {id: reservation.id}) }}" class="btn btn-outline-danger">Annuler la réservation</a>
+        {% elseif reservation.statut.value != 'ANNULEE' %}
+            <p class="small text-body-secondary mb-0">{{ motif_refus_annulation }}</p>
+        {% endif %}
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="vy-carte p-4">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Voyageur</dt><dd class="col-sm-8">{{ reservation.voyageur.prenom }} {{ reservation.voyageur.nom }} ({{ reservation.voyageur.email }})</dd>
+                    <dt class="col-sm-4">Offre</dt><dd class="col-sm-8"><a href="{{ path('app_admin_offre_show', {id: offre.id}) }}">{{ offre.titre }}</a></dd>
+                    <dt class="col-sm-4">Dates</dt><dd class="col-sm-8">du {{ offre.dateDepart|date('d/m/Y') }} au {{ offre.dateRetour|date('d/m/Y') }}</dd>
+                    <dt class="col-sm-4">Voyageurs</dt><dd class="col-sm-8">{{ reservation.nombreVoyageurs }}</dd>
+                    <dt class="col-sm-4">Montant total</dt><dd class="col-sm-8">{{ ui.prix(reservation.montantTotal) }}</dd>
+                    <dt class="col-sm-4">Réservée le</dt><dd class="col-sm-8">{{ reservation.dateReservation|date('d/m/Y à H:i') }}</dd>
+                    <dt class="col-sm-4">Paiement</dt>
+                    <dd class="col-sm-8 mb-0">
+                        {% if reservation.paiement %}
+                            <a href="{{ path('app_admin_paiement_show', {id: reservation.paiement.id}) }}">n°{{ reservation.paiement.id }}</a> · {{ reservation.paiement.statut.label }}
+                        {% else %}
+                            Aucun
+                        {% endif %}
+                    </dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+{% endblock %}

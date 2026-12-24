@@ -1,0 +1,9 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Modifier {{ destination.nom }}{% endblock %}
+
+{% block body %}
+    <p class="vy-surtitre mb-1"><a href="{{ path('app_admin_destination_index') }}">Destinations</a></p>
+    <h1 class="h2 vy-section-titre">Modifier « {{ destination.nom }} »</h1>
+    {% include 'admin/destination/_form.html.twig' with {form: form, destination: destination, libelle_bouton: 'Enregistrer'} only %}
+{% endblock %}

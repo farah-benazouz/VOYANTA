@@ -31,7 +31,7 @@ class Destination
     /**
      * @var Collection<int, OffreVoyage>
      */
-    #[ORM\OneToMany(targetEntity: OffreVoyage::class, mappedBy: 'destination')]
+    #[ORM\OneToMany(targetEntity: OffreVoyage::class, mappedBy: 'destination', fetch: 'EXTRA_LAZY')]
     private Collection $offres;
 
     #[ORM\Column(length: 100)]

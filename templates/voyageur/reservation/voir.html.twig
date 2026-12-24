@@ -1,0 +1,115 @@
+{% extends 'base.html.twig' %}
+{% import 'components/_macros.html.twig' as ui %}
+
+{% block title %}Réservation n°{{ reservation.id }}{% endblock %}
+
+{% block body %}
+    {% set offre = reservation.offreVoyage %}
+    {% set paiement = reservation.paiement %}
+    {% set statut = reservation.statut.value %}
+
+    <section class="container py-5">
+        <p class="vy-surtitre mb-1"><a href="{{ path('app_reservation_index') }}">Mes réservations</a></p>
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-4">
+            <h1 class="h2 vy-section-titre mb-0">Réservation n°{{ reservation.id }}</h1>
+            {% include 'components/_badge_statut.html.twig' with {statut: reservation.statut} only %}
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div class="vy-carte p-4">
+                    <h2 class="h5 mb-3">{{ offre.titre }}</h2>
+                    <dl class="row mb-0">
+                        <dt class="col-sm-5">Destination</dt><dd class="col-sm-7">{{ offre.destination.nom }} ({{ offre.destination.pays }})</dd>
+                        <dt class="col-sm-5">Dates</dt><dd class="col-sm-7">du {{ offre.dateDepart|date('d/m/Y') }} au {{ offre.dateRetour|date('d/m/Y') }}</dd>
+                        <dt class="col-sm-5">Voyageurs</dt><dd class="col-sm-7">{{ reservation.nombreVoyageurs }}</dd>
+                        <dt class="col-sm-5">Prix par voyageur</dt><dd class="col-sm-7">{{ ui.prix(offre.prix) }}</dd>
+                        <dt class="col-sm-5">Montant total</dt><dd class="col-sm-7 fw-semibold">{{ ui.prix(reservation.montantTotal) }}</dd>
+                        <dt class="col-sm-5">Réservée le</dt><dd class="col-sm-7">{{ reservation.dateReservation|date('d/m/Y à H:i') }}</dd>
+                        {% if paiement %}
+                            <dt class="col-sm-5">Paiement</dt>
+                            <dd class="col-sm-7"><a href="{{ path('app_paiement_show', {id: paiement.id}) }}">n°{{ paiement.id }}</a> · {{ paiement.statut.label }}</dd>
+                        {% endif %}
+                        {% if statut == 'ANNULEE' and paiement %}
+                            <dt class="col-sm-5">Montant remboursé</dt><dd class="col-sm-7">{{ ui.prix(reservation.montantTotal) }}</dd>
+                        {% endif %}
+                    </dl>
+                </div>
+            </div>
+
+            <div class="col-lg-5 d-grid gap-4 align-content-start">
+                {% if statut == 'EN_ATTENTE' %}
+                    <div class="vy-carte p-4">
+                        <h2 class="h5">Paiement</h2>
+                        {% if paiement %}
+                            <p class="small">Cette réservation fait partie du paiement n°{{ paiement.id }} ({{ paiement.statut.label|lower }}).</p>
+                            <a href="{{ path('app_paiement_show', {id: paiement.id}) }}" class="btn btn-or w-100 mb-2">Reprendre ce paiement</a>
+                            <p class="small text-body-secondary mb-2">Ou payez cette réservation seule :</p>
+                        {% else %}
+                            <p class="small">Vos places sont garanties une fois le paiement accepté.</p>
+                        {% endif %}
+                        <form method="post" action="{{ path('app_paiement_new') }}" class="d-grid gap-2">
+                            <input type="hidden" name="_token" value="{{ csrf_token('payer-reservations') }}">
+                            <input type="hidden" name="reservations[]" value="{{ reservation.id }}">
+                            <input type="hidden" name="retour" value="reservation">
+                            <label for="mode-paiement" class="form-label small mb-0">Mode de paiement</label>
+                            <select id="mode-paiement" name="mode" class="form-select" required>
+                                {% for mode in modes %}<option value="{{ mode.value }}">{{ mode.label }}</option>{% endfor %}
+                            </select>
+                            <button type="submit" class="btn {{ paiement ? 'btn-outline-secondary' : 'btn-or' }}">Payer maintenant</button>
+                        </form>
+                        <a href="{{ path('app_offre_index') }}" class="btn btn-contour-or w-100 mt-2">Continuer mes réservations</a>
+                    </div>
+                {% endif %}
+
+                {% if reservation.avis %}
+                    <div class="vy-carte p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h2 class="h5 mb-0">Mon avis</h2>
+                            {% if reservation.avis.approuve %}
+                                <span class="badge text-bg-success">Publié</span>
+                            {% else %}
+                                <span class="badge text-bg-warning">En attente de validation</span>
+                            {% endif %}
+                        </div>
+                        <p class="vy-note mb-1" aria-label="{{ reservation.avis.note }} sur 5">{% for i in 1..5 %}<span aria-hidden="true">{{ i <= reservation.avis.note ? '★' : '☆' }}</span>{% endfor %}</p>
+                        <p class="small">{{ reservation.avis.commentaire|nl2br }}</p>
+                        {% if is_granted('AVIS_MODIFIER', reservation.avis) %}
+                            <a href="{{ path('app_avis_edit', {id: reservation.avis.id}) }}" class="btn btn-sm btn-outline-secondary">Modifier mon avis</a>
+                        {% endif %}
+                    </div>
+                {% elseif is_granted('AVIS_DONNER', reservation) %}
+                    <div class="vy-carte p-4">
+                        <h2 class="h5">Votre voyage est terminé</h2>
+                        <p class="small">Partagez votre expérience avec les autres voyageurs.</p>
+                        <a href="{{ path('app_avis_new', {id: reservation.id}) }}" class="btn btn-or">Donner mon avis</a>
+                    </div>
+                {% endif %}
+
+                {% if statut != 'ANNULEE' %}
+                    <div class="vy-carte p-4">
+                        <h2 class="h5">Annulation</h2>
+                        {% if motif_refus_annulation %}
+                            <p class="small text-body-secondary mb-0">{{ motif_refus_annulation }}</p>
+                        {% else %}
+                            <p class="small">
+                                {% if statut == 'CONFIRMEE' %}
+                                    Annulation possible jusqu'au {{ date_limite_annulation|date('d/m/Y') }}. Les {{ reservation.nombreVoyageurs }} place{{ reservation.nombreVoyageurs > 1 ? 's' }} seront rendues et {{ ui.prix(reservation.montantTotal) }} remboursés.
+                                {% else %}
+                                    Cette réservation n'est pas payée : vous pouvez l'annuler à tout moment.
+                                {% endif %}
+                            </p>
+                            {% include 'components/_bouton_post.html.twig' with {
+                                action: path('app_reservation_annuler', {id: reservation.id}),
+                                jeton_id: 'annuler-reservation-' ~ reservation.id,
+                                libelle: 'Annuler la réservation',
+                                classe: 'btn btn-outline-danger',
+                                confirmation: 'Annuler définitivement la réservation n°' ~ reservation.id ~ ' ?',
+                            } only %}
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+{% endblock %}

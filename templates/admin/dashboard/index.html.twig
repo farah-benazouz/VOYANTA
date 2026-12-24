@@ -1,0 +1,126 @@
+{% extends 'admin/base.html.twig' %}
+{% import 'components/_macros.html.twig' as ui %}
+
+{% block title %}Tableau de bord{% endblock %}
+
+{% block body %}
+    {% set i = indicateurs %}
+    {% set aucune_reservation = i.reservations == 0 %}
+
+    <p class="vy-surtitre mb-1">Administration</p>
+    <h1 class="h2 vy-section-titre">Bonjour {{ app.user.prenom }}</h1>
+
+    <div class="row row-cols-2 row-cols-lg-3 row-cols-xxl-5 g-3 mb-4" data-indicateurs>
+        {% for cle, carte in {
+            utilisateurs: {libelle: 'Utilisateurs', valeur: i.utilisateurs, detail: i.voyageurs ~ ' voyageur' ~ (i.voyageurs > 1 ? 's') ~ ', ' ~ i.administrateurs ~ ' admin.', lien: path('app_admin_utilisateur_index')},
+            destinations: {libelle: 'Destinations', valeur: i.destinations, detail: null, lien: path('app_admin_destination_index')},
+            offres: {libelle: 'Offres publiées', valeur: i.offres_publiees, detail: null, lien: path('app_admin_offre_index', {statut: 'PUBLIEE'})},
+            reservations: {libelle: 'Réservations', valeur: i.reservations, detail: null, lien: path('app_admin_reservation_index')},
+            montant: {libelle: 'Montant confirmé', valeur: ui.prix(i.montant_confirme), detail: 'réservations confirmées', lien: path('app_admin_reservation_index', {statut: 'CONFIRMEE'})},
+        } %}
+            <div class="col">
+                <a href="{{ carte.lien }}" class="vy-carte p-3 p-md-4 h-100 d-block text-reset text-decoration-none" data-indicateur="{{ cle }}">
+                    <p class="text-body-secondary small mb-1">{{ carte.libelle }}</p>
+                    <p class="vy-prix fs-3 mb-0 text-nowrap">{{ carte.valeur }}</p>
+                    {% if carte.detail %}<p class="small text-body-secondary mb-0">{{ carte.detail }}</p>{% endif %}
+                </a>
+            </div>
+        {% endfor %}
+    </div>
+
+    {% if aucune_reservation %}
+        {% include 'components/_etat_vide.html.twig' with {
+            titre: 'Aucune réservation pour le moment',
+            message: 'Les graphiques et les classements apparaîtront dès la première réservation.',
+            lien_url: i.offres_publiees == 0 ? path('app_admin_offre_new') : null,
+            lien_libelle: 'Créer une offre',
+        } only %}
+    {% else %}
+        <div class="row g-4 mb-4">
+            <div class="col-xl-8">
+                <section class="vy-carte p-3 p-md-4 h-100" aria-labelledby="titre-par-mois">
+                    <h2 id="titre-par-mois" class="h5">Réservations par mois</h2>
+                    <div style="height: 260px">
+                        <canvas data-controller="graphique"
+                                data-graphique-type-value="bar"
+                                data-graphique-titre-value="Réservations"
+                                data-graphique-libelles-value="{{ par_mois|map(m => m.libelle)|json_encode }}"
+                                data-graphique-valeurs-value="{{ par_mois|map(m => m.total)|json_encode }}"
+                                role="img" aria-label="Graphique des réservations des 12 derniers mois"></canvas>
+                    </div>
+                    <details class="small mt-2">
+                        <summary>Voir les données</summary>
+                        <table class="table table-sm mb-0" data-tableau="par-mois">
+                            <thead><tr><th scope="col">Mois</th><th scope="col" class="text-end">Réservations</th></tr></thead>
+                            <tbody>{% for m in par_mois %}<tr data-mois="{{ m.mois }}"><td>{{ m.libelle }}</td><td class="text-end">{{ m.total }}</td></tr>{% endfor %}</tbody>
+                        </table>
+                    </details>
+                </section>
+            </div>
+            <div class="col-xl-4">
+                <section class="vy-carte p-3 p-md-4 h-100" aria-labelledby="titre-par-statut">
+                    <h2 id="titre-par-statut" class="h5">Réservations par statut</h2>
+                    <div style="height: 220px">
+                        <canvas data-controller="graphique"
+                                data-graphique-type-value="doughnut"
+                                data-graphique-titre-value="Réservations"
+                                data-graphique-libelles-value="{{ par_statut|map(s => s.statut.label)|json_encode }}"
+                                data-graphique-valeurs-value="{{ par_statut|map(s => s.total)|json_encode }}"
+                                data-graphique-couleurs-value="{{ ['#f0ad4e', '#198754', '#dc3545']|json_encode }}"
+                                role="img" aria-label="Répartition des réservations par statut"></canvas>
+                    </div>
+                    <ul class="list-unstyled small mt-3 mb-0" data-tableau="par-statut">
+                        {% for s in par_statut %}
+                            <li class="d-flex justify-content-between" data-statut="{{ s.statut.value }}">
+                                <span>{{ s.statut.label }}</span><strong>{{ s.total }}</strong>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </section>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-5">
+                <section class="vy-carte p-3 p-md-4 h-100" aria-labelledby="titre-top">
+                    <h2 id="titre-top" class="h5">Destinations les plus réservées</h2>
+                    {% if top_destinations is empty %}
+                        <p class="text-body-secondary mb-0">Aucune réservation active.</p>
+                    {% else %}
+                        <ol class="list-group list-group-numbered list-group-flush" data-tableau="top-destinations">
+                            {% for d in top_destinations %}
+                                <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                    <a href="{{ path('app_admin_destination_show', {id: d.id}) }}" class="ms-2 me-auto">{{ d.nom }}</a>
+                                    <span class="badge text-bg-dark" data-total>{{ d.total }}</span>
+                                </li>
+                            {% endfor %}
+                        </ol>
+                        <p class="small text-body-secondary mt-2 mb-0">Réservations en attente ou confirmées.</p>
+                    {% endif %}
+                </section>
+            </div>
+            <div class="col-lg-7">
+                <section class="vy-carte p-3 p-md-4 h-100" aria-labelledby="titre-dernieres">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h2 id="titre-dernieres" class="h5 mb-0">Dernières réservations</h2>
+                        <a href="{{ path('app_admin_reservation_index') }}" class="small">Tout voir</a>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle mb-0" data-tableau="dernieres">
+                            <tbody>
+                                {% for r in dernieres %}
+                                    <tr>
+                                        <td><a href="{{ path('app_admin_reservation_show', {id: r.id}) }}">n°{{ r.id }}</a></td>
+                                        <td>{{ r.voyageur.prenom }} {{ r.voyageur.nom }}<div class="small text-body-secondary">{{ r.offreVoyage.titre }}</div></td>
+                                        <td class="text-end text-nowrap">{{ ui.prix(r.montantTotal) }}</td>
+                                        <td>{% include 'components/_badge_statut.html.twig' with {statut: r.statut} only %}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends 'admin/base.html.twig' %}
+{% import 'components/_macros.html.twig' as ui %}
+
+{% block title %}{{ utilisateur.prenom }} {{ utilisateur.nom }}{% endblock %}
+
+{% block body %}
+    {% set voyageur = nombre_reservations is not null %}
+    <div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-4">
+        <div class="d-flex align-items-center gap-3">
+            <img src="{{ image_profil(utilisateur) }}" alt="" width="64" height="64" class="rounded-circle object-fit-cover">
+            <div>
+                <p class="vy-surtitre mb-1"><a href="{{ path('app_admin_utilisateur_index') }}">Utilisateurs</a></p>
+                <h1 class="h2 vy-section-titre mb-0">{{ utilisateur.prenom }} {{ utilisateur.nom }}</h1>
+                <span class="badge {{ voyageur ? 'text-bg-secondary' : 'text-bg-dark' }}">{{ voyageur ? 'Voyageur' : 'Administrateur' }}</span>
+            </div>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{{ path('app_admin_utilisateur_edit', {id: utilisateur.id}) }}" class="btn btn-noir">Modifier</a>
+            {% if motif_refus_suppression is null %}
+                {% include 'components/_bouton_post.html.twig' with {
+                    action: path('app_admin_utilisateur_delete', {id: utilisateur.id}),
+                    jeton_id: 'supprimer-utilisateur-' ~ utilisateur.id,
+                    libelle: 'Supprimer',
+                    classe: 'btn btn-outline-danger',
+                    confirmation: 'Supprimer définitivement le compte de ' ~ utilisateur.prenom ~ ' ' ~ utilisateur.nom ~ ' ?',
+                } only %}
+            {% endif %}
+        </div>
+    </div>
+
+    {% if motif_refus_suppression %}
+        <div class="alert alert-secondary small">Suppression impossible : {{ motif_refus_suppression }}</div>
+    {% endif %}
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="vy-carte p-4">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">E-mail</dt><dd class="col-sm-8">{{ utilisateur.email }}</dd>
+                    <dt class="col-sm-4">Téléphone</dt><dd class="col-sm-8">{{ utilisateur.telephone ?: '—' }}</dd>
+                    <dt class="col-sm-4">Inscription</dt><dd class="col-sm-8">{{ utilisateur.dateInscription|date('d/m/Y') }}</dd>
+                    <dt class="col-sm-4">Dernière modification</dt><dd class="col-sm-8">{{ utilisateur.updatedAt|date('d/m/Y à H:i') }}</dd>
+                    {% if voyageur %}
+                        <dt class="col-sm-4">Préférences</dt><dd class="col-sm-8">{{ utilisateur.preferences ?: '—' }}</dd>
+                        <dt class="col-sm-4">Budget maximum</dt><dd class="col-sm-8">{{ utilisateur.budgetMax is not null ? ui.prix(utilisateur.budgetMax) : '—' }}</dd>
+                        <dt class="col-sm-4">Réservations</dt>
+                        <dd class="col-sm-8 mb-0">
+                            {{ nombre_reservations }}
+                            {% if nombre_reservations > 0 %}
+                                · <a href="{{ path('app_admin_reservation_index', {q: utilisateur.email}) }}">voir ses réservations</a>
+                            {% endif %}
+                        </dd>
+                    {% else %}
+                        <dt class="col-sm-4">Poste</dt><dd class="col-sm-8 mb-0">{{ utilisateur.poste ?: '—' }}</dd>
+                    {% endif %}
+                </dl>
+            </div>
+        </div>
+    </div>
+{% endblock %}

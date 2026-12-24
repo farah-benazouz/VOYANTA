@@ -18,6 +18,8 @@ use App\Enum\StatutPaiement;
 use App\Enum\StatutReservation;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Persistence\ObjectManager;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 /**
@@ -35,13 +37,17 @@ final class AppFixtures extends Fixture
 
     private \DateTimeImmutable $aujourdhui;
 
-    public function __construct(private readonly UserPasswordHasherInterface $hasher)
-    {
+    public function __construct(
+        private readonly UserPasswordHasherInterface $hasher,
+        #[Autowire('%app.dossier_uploads%')]
+        private readonly string $dossierUploads,
+    ) {
     }
 
     public function load(ObjectManager $manager): void
     {
         $this->aujourdhui = new \DateTimeImmutable('today');
+        $this->copierImagesDeDemonstration();
 
         $voyageurs = $this->chargerUtilisateurs($manager);
         $destinations = $this->chargerDestinations($manager);
@@ -332,6 +338,18 @@ final class AppFixtures extends Fixture
             }
 
             $destination->setNoteMoyenne($notes === [] ? null : round(array_sum($notes) / \count($notes), 1));
+        }
+    }
+
+    /**
+     * Copie les illustrations de démonstration (versionnées dans src/DataFixtures/images/)
+     * vers le dossier des fichiers envoyés, qui n'est pas versionné.
+     */
+    private function copierImagesDeDemonstration(): void
+    {
+        $filesystem = new Filesystem();
+        foreach (['destinations', 'offres'] as $dossier) {
+            $filesystem->mirror(__DIR__.'/images/'.$dossier, $this->dossierUploads.'/'.$dossier);
         }
     }
 

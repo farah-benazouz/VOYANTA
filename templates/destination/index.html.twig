@@ -1,0 +1,25 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Destinations{% endblock %}
+
+{% block body %}
+    <section class="container py-4 py-md-5" aria-labelledby="titre-destinations">
+        <p class="vy-surtitre mb-1">Inspiration</p>
+        <h1 id="titre-destinations" class="h2 vy-section-titre">Destinations</h1>
+        {% if pagination.elements is empty %}
+            {% include 'components/_etat_vide.html.twig' with {
+                titre: 'Aucune destination pour le moment',
+                message: 'Les destinations apparaîtront ici dès qu\'elles seront ajoutées.',
+            } only %}
+        {% else %}
+            <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3 g-md-4">
+                {% for destination in pagination.elements %}
+                    <div class="col">{% include 'components/_carte_destination.html.twig' with {destination: destination} only %}</div>
+                {% endfor %}
+            </div>
+            {% include 'components/_pagination.html.twig' with {
+                page: pagination.page, pages: pagination.pages, route: 'app_destination_index',
+            } only %}
+        {% endif %}
+    </section>
+{% endblock %}

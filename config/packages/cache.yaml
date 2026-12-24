@@ -17,3 +17,9 @@ framework:
         # Namespaced pools use the above "app" backend by default
         #pools:
             #my.dedicated.cache: null
+
+when@test:
+    framework:
+        cache:
+            # Cache en mémoire : les compteurs de tentatives de connexion ne persistent pas d'un test à l'autre.
+            app: cache.adapter.array

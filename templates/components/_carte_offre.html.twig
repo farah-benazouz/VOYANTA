@@ -18,6 +18,10 @@
         {% if complet %}
             <span class="position-absolute top-0 end-0 m-2 badge text-bg-danger vy-badge">Complet</span>
         {% endif %}
+        {# Au-dessus du lien étendu de la carte, pour rester cliquable. #}
+        <div class="position-absolute bottom-0 end-0 m-2 vy-favori-zone">
+            {% include 'components/_bouton_favori.html.twig' with {offre: offre} only %}
+        </div>
     </div>
     <div class="card-body d-flex flex-column">
         {% if offre.destination %}

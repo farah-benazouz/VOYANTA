@@ -2,10 +2,14 @@
 
 namespace App\Repository;
 
+use App\Entity\Destination;
 use App\Entity\OffreVoyage;
 use App\Enum\CategorieDestination;
 use App\Enum\StatutOffre;
+use App\Recherche\CriteresRechercheOffres;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\DBAL\Types\Types;
+use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -19,22 +23,14 @@ class OffreVoyageRepository extends ServiceEntityRepository
     }
 
     /**
-     * Offres publiées et disponibles dont le départ est à venir (y compris les offres complètes,
-     * affichées comme telles), triées par date de départ.
+     * Offres visibles sur l'accueil, triées par date de départ.
      * Recherche facultative sur le titre de l'offre, le nom, la ville ou le pays de la destination.
      *
      * @return list<OffreVoyage>
      */
     public function findPubliees(?string $recherche = null, ?CategorieDestination $categorie = null, int $limite = 9): array
     {
-        $qb = $this->createQueryBuilder('o')
-            ->addSelect('d')
-            ->innerJoin('o.destination', 'd')
-            ->andWhere('o.statut = :publiee')
-            ->andWhere('o.disponibilite = true')
-            ->andWhere('o.dateDepart > :aujourdhui')
-            ->setParameter('publiee', StatutOffre::PUBLIEE)
-            ->setParameter('aujourdhui', new \DateTimeImmutable('today'), 'date_immutable')
+        $qb = $this->requeteVisibles()
             ->orderBy('o.dateDepart', 'ASC')
             ->addOrderBy('o.id', 'ASC')
             ->setMaxResults($limite);
@@ -42,7 +38,7 @@ class OffreVoyageRepository extends ServiceEntityRepository
         $recherche = $recherche !== null ? trim($recherche) : '';
         if ($recherche !== '') {
             $qb->andWhere('o.titre LIKE :recherche OR d.nom LIKE :recherche OR d.ville LIKE :recherche OR d.pays LIKE :recherche')
-                ->setParameter('recherche', '%'.addcslashes($recherche, '%_\\').'%');
+                ->setParameter('recherche', self::motifLike($recherche));
         }
 
         if ($categorie !== null) {
@@ -51,5 +47,129 @@ class OffreVoyageRepository extends ServiceEntityRepository
         }
 
         return $qb->getQuery()->getResult();
+    }
+
+    /**
+     * Catalogue public filtré et trié (à paginer). La destination est chargée dans la même requête.
+     */
+    public function requeteCatalogue(CriteresRechercheOffres $criteres): QueryBuilder
+    {
+        $qb = $this->requeteVisibles();
+
+        $destination = trim((string) $criteres->destination);
+        if ($destination !== '') {
+            $qb->andWhere('d.nom LIKE :destination OR d.ville LIKE :destination')
+                ->setParameter('destination', self::motifLike($destination));
+        }
+
+        $pays = trim((string) $criteres->pays);
+        if ($pays !== '') {
+            $qb->andWhere('d.pays = :pays')->setParameter('pays', $pays);
+        }
+
+        if ($criteres->prixMin !== null) {
+            $qb->andWhere('o.prix >= :prixMin')->setParameter('prixMin', number_format($criteres->prixMin, 2, '.', ''));
+        }
+        if ($criteres->prixMax !== null) {
+            $qb->andWhere('o.prix <= :prixMax')->setParameter('prixMax', number_format($criteres->prixMax, 2, '.', ''));
+        }
+
+        if ($criteres->departDu !== null) {
+            $qb->andWhere('o.dateDepart >= :departDu')->setParameter('departDu', $criteres->departDu, Types::DATE_IMMUTABLE);
+        }
+        if ($criteres->retourAu !== null) {
+            $qb->andWhere('o.dateRetour <= :retourAu')->setParameter('retourAu', $criteres->retourAu, Types::DATE_IMMUTABLE);
+        }
+
+        match ($criteres->tri) {
+            CriteresRechercheOffres::TRI_PRIX_CROISSANT => $qb->orderBy('o.prix', 'ASC'),
+            CriteresRechercheOffres::TRI_PRIX_DECROISSANT => $qb->orderBy('o.prix', 'DESC'),
+            default => $qb->orderBy('o.dateDepart', 'ASC'),
+        };
+
+        // Ordre stable entre les pages pour les offres de même prix ou de même date.
+        return $qb->addOrderBy('o.dateDepart', 'ASC')->addOrderBy('o.id', 'ASC');
+    }
+
+    /**
+     * Une offre visible par le public, sinon null (brouillon, archivée, complète, indisponible ou passée).
+     */
+    public function findVisible(int $id): ?OffreVoyage
+    {
+        return $this->requeteVisibles()
+            ->andWhere('o.id = :id')
+            ->setParameter('id', $id)
+            ->getQuery()
+            ->getOneOrNullResult();
+    }
+
+    /**
+     * Offres visibles d'une destination, départs les plus proches d'abord.
+     *
+     * @return list<OffreVoyage>
+     */
+    public function findVisiblesPourDestination(Destination $destination, int $limite = 12): array
+    {
+        return $this->requeteVisibles()
+            ->andWhere('o.destination = :destination')
+            ->setParameter('destination', $destination)
+            ->orderBy('o.dateDepart', 'ASC')
+            ->addOrderBy('o.id', 'ASC')
+            ->setMaxResults($limite)
+            ->getQuery()
+            ->getResult();
+    }
+
+    /**
+     * Offres que le public peut voir et réserver (RG12) : publiées, disponibles,
+     * avec au moins une place et un départ à partir de demain. Même règle que OffreVoyage::estReservable().
+     */
+    private function requeteVisibles(): QueryBuilder
+    {
+        return $this->createQueryBuilder('o')
+            ->addSelect('d')
+            ->innerJoin('o.destination', 'd')
+            ->andWhere('o.statut = :publiee')
+            ->andWhere('o.disponibilite = true')
+            ->andWhere('o.placesDisponibles > 0')
+            ->andWhere('o.dateDepart > :aujourdhui')
+            ->setParameter('publiee', StatutOffre::PUBLIEE)
+            ->setParameter('aujourdhui', new \DateTimeImmutable('today'), Types::DATE_IMMUTABLE);
+    }
+
+    private static function motifLike(string $texte): string
+    {
+        return '%'.addcslashes($texte, '%_\\').'%';
+    }
+
+    /**
+     * Liste d'administration filtrable par statut et par destination, départs les plus récents d'abord.
+     */
+    public function requetePourAdmin(?StatutOffre $statut, ?int $destinationId): QueryBuilder
+    {
+        $qb = $this->createQueryBuilder('o')
+            ->addSelect('d')
+            ->innerJoin('o.destination', 'd')
+            ->orderBy('o.dateDepart', 'DESC')
+            ->addOrderBy('o.id', 'DESC');
+
+        if ($statut !== null) {
+            $qb->andWhere('o.statut = :statut')->setParameter('statut', $statut);
+        }
+        if ($destinationId !== null) {
+            $qb->andWhere('d.id = :destination')->setParameter('destination', $destinationId);
+        }
+
+        return $qb;
+    }
+
+    public function compterParStatut(StatutOffre $statut): int
+    {
+        return (int) $this->createQueryBuilder('o')
+            ->select('COUNT(o.id)')
+            ->andWhere('o.statut = :statut')
+            ->setParameter('statut', $statut)
+            ->getQuery()
+            ->getSingleScalarResult();
     }
 }

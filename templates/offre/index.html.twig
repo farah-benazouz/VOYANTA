@@ -1,0 +1,64 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Offres de voyage{% endblock %}
+
+{% block body %}
+    {% set recherche_active = not criteres.estVide %}
+    <section class="py-4 py-md-5" style="background: var(--vy-creme-2)">
+        <div class="container">
+            <p class="vy-surtitre mb-1">Départs à venir</p>
+            <h1 class="h2 vy-section-titre">Offres de voyage</h1>
+
+            {{ form_start(form, {attr: {class: 'vy-recherche p-3 p-md-4', role: 'search', 'aria-label': 'Rechercher une offre', novalidate: 'novalidate'}}) }}
+                {% if not filtres_valides %}
+                    <div class="alert alert-warning py-2">Certains filtres ne sont pas valides : corrigez-les pour affiner la recherche.</div>
+                {% endif %}
+                {{ form_errors(form) }}
+                <div class="row g-2 g-md-3">
+                    <div class="col-md-6 col-lg-4">{{ form_row(form.destination) }}</div>
+                    <div class="col-md-6 col-lg-3">{{ form_row(form.pays) }}</div>
+                    <div class="col-6 col-lg-2">{{ form_row(form.prix_min, {label: 'Prix min (' ~ devise ~ ')'}) }}</div>
+                    <div class="col-6 col-lg-3">{{ form_row(form.prix_max, {label: 'Prix max (' ~ devise ~ ')'}) }}</div>
+                    <div class="col-6 col-lg-4">{{ form_row(form.depart_du) }}</div>
+                    <div class="col-6 col-lg-4">{{ form_row(form.retour_au) }}</div>
+                    <div class="col-md-6 col-lg-4">{{ form_row(form.tri) }}</div>
+                </div>
+                <div class="d-flex flex-wrap gap-2 mt-2">
+                    <button type="submit" class="btn btn-noir">Rechercher</button>
+                    {% if app.request.query.count > 0 %}
+                        <a href="{{ path('app_offre_index') }}" class="btn btn-outline-secondary">Effacer les filtres</a>
+                    {% endif %}
+                </div>
+            {{ form_end(form, {render_rest: false}) }}
+        </div>
+    </section>
+
+    <section class="container py-5" aria-labelledby="titre-resultats">
+        <h2 id="titre-resultats" class="h5 mb-3">
+            {% if pagination.total == 0 %}
+                Aucune offre
+            {% else %}
+                {{ pagination.total }} offre{{ pagination.total > 1 ? 's' }} {{ recherche_active ? 'correspond' ~ (pagination.total > 1 ? 'ent' : '') ~ ' à votre recherche' : 'disponible' ~ (pagination.total > 1 ? 's') }}
+            {% endif %}
+        </h2>
+
+        {% if pagination.elements is empty %}
+            {% include 'components/_etat_vide.html.twig' with {
+                titre: recherche_active ? 'Aucune offre ne correspond à votre recherche' : 'Aucune offre disponible pour le moment',
+                message: recherche_active ? 'Élargissez vos critères : autre destination, autres dates ou autre budget.' : 'Revenez bientôt : de nouveaux départs sont en préparation.',
+                lien_url: recherche_active ? path('app_offre_index') : null,
+                lien_libelle: 'Voir toutes les offres',
+            } only %}
+        {% else %}
+            <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+                {% for offre in pagination.elements %}
+                    <div class="col">{% include 'components/_carte_offre.html.twig' with {offre: offre} only %}</div>
+                {% endfor %}
+            </div>
+            {% include 'components/_pagination.html.twig' with {
+                page: pagination.page, pages: pagination.pages,
+                route: 'app_offre_index', params: parametres,
+            } only %}
+        {% endif %}
+    </section>
+{% endblock %}

@@ -14,6 +14,10 @@
 /.phpunit.cache/
 ###< phpunit/phpunit ###
 
+# Fichiers envoyés (photos, images des destinations et des offres) : données d'exécution.
+# Les images de démonstration sont dans src/DataFixtures/images/ et copiées par les fixtures.
+/public/uploads/
+
 ###> symfony/asset-mapper ###
 /public/assets/
 /assets/vendor/

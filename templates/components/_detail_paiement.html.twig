@@ -1,0 +1,33 @@
+{#
+    Détail d'un paiement simulé : statut, montants et réservations couvertes.
+    Paramètres : paiement, route_reservation (route du détail d'une réservation).
+#}
+{% import 'components/_macros.html.twig' as ui %}
+<div class="vy-carte p-4">
+    <dl class="row mb-3">
+        <dt class="col-sm-5">Statut</dt><dd class="col-sm-7">{% include 'components/_badge_statut.html.twig' with {statut: paiement.statut} only %}</dd>
+        <dt class="col-sm-5">Mode choisi</dt><dd class="col-sm-7">{{ paiement.modePaiement.label }}</dd>
+        <dt class="col-sm-5">Montant</dt><dd class="col-sm-7 fw-semibold">{{ ui.prix(paiement.montant) }}</dd>
+        {% if paiement.datePaiement %}
+            <dt class="col-sm-5">Payé le</dt><dd class="col-sm-7">{{ paiement.datePaiement|date('d/m/Y à H:i') }}</dd>
+        {% endif %}
+        {% if paiement.montantRembourse != '0.00' %}
+            <dt class="col-sm-5">Montant remboursé</dt><dd class="col-sm-7">{{ ui.prix(paiement.montantRembourse) }}</dd>
+        {% endif %}
+    </dl>
+    <h2 class="h6">Réservations couvertes</h2>
+    <ul class="list-group list-group-flush">
+        {% for r in paiement.reservations %}
+            <li class="list-group-item px-0 d-flex justify-content-between align-items-center gap-2">
+                <span>
+                    <a href="{{ path(route_reservation, {id: r.id}) }}">N°{{ r.id }} · {{ r.offreVoyage.titre }}</a>
+                    <span class="small text-body-secondary d-block">{{ r.nombreVoyageurs }} voyageur{{ r.nombreVoyageurs > 1 ? 's' }} · départ le {{ r.offreVoyage.dateDepart|date('d/m/Y') }}</span>
+                </span>
+                <span class="text-end text-nowrap">
+                    {{ ui.prix(r.montantTotal) }}
+                    <span class="d-block">{% include 'components/_badge_statut.html.twig' with {statut: r.statut} only %}</span>
+                </span>
+            </li>
+        {% endfor %}
+    </ul>
+</div>

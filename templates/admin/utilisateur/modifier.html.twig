@@ -1,0 +1,26 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Modifier {{ utilisateur.prenom }} {{ utilisateur.nom }}{% endblock %}
+
+{% block body %}
+    <p class="vy-surtitre mb-1"><a href="{{ path('app_admin_utilisateur_show', {id: utilisateur.id}) }}">{{ utilisateur.prenom }} {{ utilisateur.nom }}</a></p>
+    <h1 class="h2 vy-section-titre">Modifier le compte</h1>
+
+    <div class="vy-carte p-4" style="max-width: 44rem">
+        <p class="small text-body-secondary">
+            Le type de compte ne peut pas être changé. Le mot de passe n'est modifiable que par son titulaire, depuis son profil.
+        </p>
+        {{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
+            {{ form_errors(form) }}
+            <div class="row g-md-3">
+                <div class="col-md-6">{{ form_row(form.prenom) }}</div>
+                <div class="col-md-6">{{ form_row(form.nom) }}</div>
+            </div>
+            {{ form_rest(form) }}
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-or">Enregistrer</button>
+                <a href="{{ path('app_admin_utilisateur_show', {id: utilisateur.id}) }}" class="btn btn-outline-secondary">Annuler</a>
+            </div>
+        {{ form_end(form) }}
+    </div>
+{% endblock %}

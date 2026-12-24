@@ -1,0 +1,82 @@
+{% extends 'admin/base.html.twig' %}
+{% import 'components/_macros.html.twig' as ui %}
+
+{% block title %}{{ offre.titre }}{% endblock %}
+
+{% block body %}
+    {% set nb_reservations = offre.reservations|length %}
+    {% set archivee = offre.statut.value == 'ARCHIVEE' %}
+
+    <div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-4">
+        <div>
+            <p class="vy-surtitre mb-1"><a href="{{ path('app_admin_offre_index') }}">Offres</a></p>
+            <h1 class="h2 vy-section-titre mb-1">{{ offre.titre }}</h1>
+            {% include 'components/_badge_statut.html.twig' with {statut: offre.statut} only %}
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{{ path('app_admin_offre_edit', {id: offre.id}) }}" class="btn btn-noir">Modifier</a>
+            {% if offre.estPubliable %}
+                {% include 'components/_bouton_post.html.twig' with {
+                    action: path('app_admin_offre_publish', {id: offre.id}),
+                    jeton_id: 'publier-offre-' ~ offre.id,
+                    libelle: 'Publier',
+                    classe: 'btn btn-success',
+                } only %}
+            {% endif %}
+            {% if not archivee %}
+                {% include 'components/_bouton_post.html.twig' with {
+                    action: path('app_admin_offre_archive', {id: offre.id}),
+                    jeton_id: 'archiver-offre-' ~ offre.id,
+                    libelle: 'Archiver',
+                    classe: 'btn btn-outline-dark',
+                    confirmation: 'Archiver « ' ~ offre.titre ~ ' » ? Elle sera retirée du catalogue.',
+                } only %}
+            {% endif %}
+            {% if nb_reservations == 0 %}
+                {% include 'components/_bouton_post.html.twig' with {
+                    action: path('app_admin_offre_delete', {id: offre.id}),
+                    jeton_id: 'supprimer-offre-' ~ offre.id,
+                    libelle: 'Supprimer',
+                    classe: 'btn btn-outline-danger',
+                    confirmation: 'Supprimer définitivement l\'offre « ' ~ offre.titre ~ ' » ?',
+                } only %}
+            {% endif %}
+        </div>
+    </div>
+
+    {% if offre.statut.value != 'PUBLIEE' and not offre.aUnDepartFutur %}
+        <div class="alert alert-warning">Cette offre ne peut pas être publiée : sa date de départ n'est pas dans le futur. Modifiez les dates pour la publier.</div>
+    {% endif %}
+    {% if nb_reservations > 0 %}
+        <div class="alert alert-info">
+            Cette offre a {{ nb_reservations }} réservation{{ nb_reservations > 1 ? 's' }} : elle ne peut pas être supprimée.
+            {% if not archivee %}Archivez-la pour la retirer du catalogue.{% endif %}
+        </div>
+    {% endif %}
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="vy-carte p-4">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Destination</dt>
+                    <dd class="col-sm-8"><a href="{{ path('app_admin_destination_show', {id: offre.destination.id}) }}">{{ offre.destination.nom }}</a> ({{ offre.destination.pays }})</dd>
+                    <dt class="col-sm-4">Type</dt><dd class="col-sm-8">{{ offre.type }}</dd>
+                    <dt class="col-sm-4">Dates</dt><dd class="col-sm-8">du {{ offre.dateDepart|date('d/m/Y') }} au {{ offre.dateRetour|date('d/m/Y') }}</dd>
+                    <dt class="col-sm-4">Prix par voyageur</dt><dd class="col-sm-8">{{ ui.prix(offre.prix) }}</dd>
+                    <dt class="col-sm-4">Places disponibles</dt><dd class="col-sm-8">{{ offre.placesDisponibles }}</dd>
+                    <dt class="col-sm-4">Disponibilité</dt><dd class="col-sm-8">{{ offre.disponibilite ? 'Disponible' : 'Indisponible' }}</dd>
+                    <dt class="col-sm-4">Réservable</dt><dd class="col-sm-8">{{ offre.estReservable ? 'Oui' : 'Non' }}</dd>
+                    <dt class="col-sm-4">Réservations</dt><dd class="col-sm-8">{{ nb_reservations }}</dd>
+                    <dt class="col-sm-4">Description</dt><dd class="col-sm-8 mb-0">{{ offre.description|nl2br }}</dd>
+                </dl>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="vy-carte p-4">
+                <h2 class="h5">Image</h2>
+                <img src="{{ image_offre(offre) }}" alt="{{ offre.titre }}" class="w-100 rounded object-fit-cover" style="aspect-ratio: 3 / 2" loading="lazy">
+                {% if not offre.image %}<p class="small text-body-secondary mt-2 mb-0">Aucune image propre : l'image de la destination est affichée.</p>{% endif %}
+            </div>
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mon profil{% endblock %}
+
+{% block body %}
+    {% set utilisateur = app.user %}
+    <section class="container py-5">
+        <div class="d-flex flex-wrap align-items-center gap-3 mb-4">
+            <img src="{{ image_profil(utilisateur) }}" alt="Photo de profil de {{ utilisateur.prenom }}" class="rounded-circle border border-2" style="width: 5rem; height: 5rem; object-fit: cover; border-color: var(--vy-or) !important" width="80" height="80">
+            <div>
+                <p class="vy-surtitre mb-1">{{ is_granted('ROLE_ADMIN') ? 'Administrateur' : 'Voyageur' }}</p>
+                <h1 class="h2 mb-0">{{ utilisateur.prenom }} {{ utilisateur.nom }}</h1>
+                <p class="text-body-secondary mb-0">{{ utilisateur.email }}</p>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div class="vy-carte p-4">
+                    <h2 class="h4 vy-section-titre">Informations personnelles</h2>
+                    {{ form_start(form_profil, {attr: {novalidate: 'novalidate'}}) }}
+                        <div class="row g-md-3">
+                            <div class="col-md-6">{{ form_row(form_profil.prenom) }}</div>
+                            <div class="col-md-6">{{ form_row(form_profil.nom) }}</div>
+                        </div>
+                        {{ form_row(form_profil.telephone) }}
+                        {{ form_row(form_profil.photo) }}
+                        {% if form_profil.preferences is defined %}
+                            {{ form_row(form_profil.preferences) }}
+                            {{ form_row(form_profil.budgetMax) }}
+                        {% endif %}
+                        <button type="submit" class="btn btn-noir">Enregistrer</button>
+                    {{ form_end(form_profil) }}
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="vy-carte p-4">
+                    <h2 class="h4 vy-section-titre">Mot de passe</h2>
+                    {{ form_start(form_mot_de_passe, {attr: {novalidate: 'novalidate'}}) }}
+                        {{ form_row(form_mot_de_passe.ancienMotDePasse) }}
+                        {{ form_row(form_mot_de_passe.nouveauMotDePasse.first) }}
+                        {{ form_row(form_mot_de_passe.nouveauMotDePasse.second) }}
+                        {{ form_errors(form_mot_de_passe.nouveauMotDePasse) }}
+                        <button type="submit" class="btn btn-contour-or">Changer le mot de passe</button>
+                    {{ form_end(form_mot_de_passe) }}
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}

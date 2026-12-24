@@ -72,7 +72,7 @@ class OffreVoyage
     /**
      * @var Collection<int, Reservation>
      */
-    #[ORM\OneToMany(targetEntity: Reservation::class, mappedBy: 'offreVoyage')]
+    #[ORM\OneToMany(targetEntity: Reservation::class, mappedBy: 'offreVoyage', fetch: 'EXTRA_LAZY')]
     private Collection $reservations;
 
     /**
@@ -155,14 +155,26 @@ class OffreVoyage
      */
     public function estReservable(?\DateTimeImmutable $maintenant = null): bool
     {
-        $aujourdhui = ($maintenant ?? new \DateTimeImmutable())->setTime(0, 0);
-
         return $this->statut === StatutOffre::PUBLIEE
             && $this->disponibilite === true
             && $this->placesDisponibles !== null
             && $this->placesDisponibles > 0
-            && $this->dateDepart !== null
-            && $this->dateDepart->setTime(0, 0) > $aujourdhui;
+            && $this->aUnDepartFutur($maintenant);
+    }
+
+    /**
+     * Une offre ne peut être publiée que si son départ est dans le futur (au plus tôt le lendemain).
+     */
+    public function estPubliable(?\DateTimeImmutable $maintenant = null): bool
+    {
+        return $this->statut !== StatutOffre::PUBLIEE && $this->aUnDepartFutur($maintenant);
+    }
+
+    public function aUnDepartFutur(?\DateTimeImmutable $maintenant = null): bool
+    {
+        $aujourdhui = ($maintenant ?? new \DateTimeImmutable())->setTime(0, 0);
+
+        return $this->dateDepart !== null && $this->dateDepart->setTime(0, 0) > $aujourdhui;
     }
 
     public function getDescription(): ?string
@@ -181,7 +193,7 @@ class OffreVoyage
         return $this->prix;
     }
 
-    public function setPrix(string $prix): static
+    public function setPrix(?string $prix): static
     {
         $this->prix = $prix;
         return $this;
@@ -192,7 +204,7 @@ class OffreVoyage
         return $this->dateDepart;
     }
 
-    public function setDateDepart(\DateTimeImmutable $dateDepart): static
+    public function setDateDepart(?\DateTimeImmutable $dateDepart): static
     {
         $this->dateDepart = $dateDepart;
         return $this;
@@ -203,7 +215,7 @@ class OffreVoyage
         return $this->dateRetour;
     }
 
-    public function setDateRetour(\DateTimeImmutable $dateRetour): static
+    public function setDateRetour(?\DateTimeImmutable $dateRetour): static
     {
         $this->dateRetour = $dateRetour;
         return $this;
@@ -225,7 +237,7 @@ class OffreVoyage
         return $this->placesDisponibles;
     }
 
-    public function setPlacesDisponibles(int $placesDisponibles): static
+    public function setPlacesDisponibles(?int $placesDisponibles): static
     {
         $this->placesDisponibles = $placesDisponibles;
         return $this;

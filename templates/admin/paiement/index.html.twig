@@ -1,0 +1,59 @@
+{% extends 'admin/base.html.twig' %}
+{% import 'components/_macros.html.twig' as ui %}
+
+{% block title %}Paiements{% endblock %}
+
+{% block body %}
+    <p class="vy-surtitre mb-1">Administration</p>
+    <h1 class="h2 vy-section-titre">Paiements simulés</h1>
+
+    <form method="get" class="row g-2 mb-4" aria-label="Filtrer les paiements">
+        <div class="col-sm-4 col-lg-3">
+            <label for="filtre-statut" class="form-label small mb-1">Statut</label>
+            <select id="filtre-statut" name="statut" class="form-select">
+                <option value="">Tous</option>
+                {% for s in statuts %}<option value="{{ s.value }}"{{ statut == s ? ' selected' }}>{{ s.label }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="col-auto d-flex align-items-end gap-2">
+            <button type="submit" class="btn btn-noir">Filtrer</button>
+            {% if statut %}<a href="{{ path('app_admin_paiement_index') }}" class="btn btn-outline-secondary">Effacer</a>{% endif %}
+        </div>
+    </form>
+
+    {% if pagination.elements is empty %}
+        {% include 'components/_etat_vide.html.twig' with {titre: statut ? 'Aucun paiement pour ce statut' : 'Aucun paiement'} only %}
+    {% else %}
+        <p class="small text-body-secondary">{{ pagination.total }} paiement{{ pagination.total > 1 ? 's' }}</p>
+        <div class="table-responsive vy-carte">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">N°</th>
+                        <th scope="col">Voyageur</th>
+                        <th scope="col">Réservations</th>
+                        <th scope="col" class="text-end">Montant</th>
+                        <th scope="col" class="d-none d-md-table-cell text-end">Remboursé</th>
+                        <th scope="col">Statut</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in pagination.elements %}
+                        <tr>
+                            <td><a href="{{ path('app_admin_paiement_show', {id: p.id}) }}" class="fw-semibold">{{ p.id }}</a><div class="small text-body-secondary">{{ p.modePaiement.label }}</div></td>
+                            <td>{{ p.voyageur ? p.voyageur.prenom ~ ' ' ~ p.voyageur.nom }}</td>
+                            <td class="small">{% for r in p.reservations %}n°{{ r.id }}{{ not loop.last ? ', ' }}{% endfor %}</td>
+                            <td class="text-end text-nowrap">{{ ui.prix(p.montant) }}</td>
+                            <td class="d-none d-md-table-cell text-end text-nowrap">{{ p.montantRembourse != '0.00' ? ui.prix(p.montantRembourse) : '—' }}</td>
+                            <td>{% include 'components/_badge_statut.html.twig' with {statut: p.statut} only %}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include 'components/_pagination.html.twig' with {
+            page: pagination.page, pages: pagination.pages, route: 'app_admin_paiement_index',
+            params: statut ? {statut: statut.value} : {},
+        } only %}
+    {% endif %}
+{% endblock %}

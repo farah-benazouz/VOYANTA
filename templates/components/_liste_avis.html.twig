@@ -1,0 +1,31 @@
+{#
+    Avis approuvés, avec le prénom et l'initiale du nom de l'auteur.
+    Paramètres : avis (liste d'Avis), titre, afficher_offre (bool, défaut false).
+#}
+<section aria-labelledby="titre-avis">
+    <h2 id="titre-avis" class="h4 mb-3">
+        {{ titre }}
+        {% if avis is not empty %}<span class="text-body-secondary fs-6">({{ avis|length }})</span>{% endif %}
+    </h2>
+    {% if avis is empty %}
+        <p class="text-body-secondary">Aucun avis publié pour le moment.</p>
+    {% else %}
+        <ul class="list-unstyled d-grid gap-3 mb-0">
+            {% for a in avis %}
+                <li class="vy-carte p-3 vy-avis">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <strong class="vy-avis-auteur">{{ a.reservation.voyageur.prenom }} {{ a.reservation.voyageur.nom|first|upper }}.</strong>
+                        <span class="vy-note" aria-label="{{ a.note }} sur 5">
+                            {% for i in 1..5 %}<span aria-hidden="true">{{ i <= a.note ? '★' : '☆' }}</span>{% endfor %}
+                        </span>
+                    </div>
+                    {% if afficher_offre|default(false) %}
+                        <p class="small text-body-secondary mb-1">{{ a.reservation.offreVoyage.titre }}</p>
+                    {% endif %}
+                    <p class="mb-1">{{ a.commentaire|nl2br }}</p>
+                    <p class="small text-body-secondary mb-0">Publié le {{ a.createdAt|date('d/m/Y') }}</p>
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+</section>

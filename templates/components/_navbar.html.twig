@@ -14,6 +14,7 @@
                     <li class="nav-item">{{ ui.nav_link('app_offre_index', 'Offres') }}</li>
                 {% endif %}
                 {% if is_granted('ROLE_VOYAGEUR') %}
+                    <li class="nav-item">{{ ui.nav_link('app_voyageur_espace', 'Mon espace') }}</li>
                     <li class="nav-item">{{ ui.nav_link('app_reservation_index', 'Mes réservations') }}</li>
                     <li class="nav-item">{{ ui.nav_link('app_favori_index', 'Mes favoris') }}</li>
                 {% endif %}
@@ -32,7 +33,7 @@
                         <ul class="dropdown-menu dropdown-menu-end">
                             <li>{{ ui.nav_link('app_profil', 'Mon profil', 'dropdown-item') }}</li>
                             <li><hr class="dropdown-divider"></li>
-                            <li>{{ ui.nav_link('app_logout', 'Déconnexion', 'dropdown-item') }}</li>
+                            <li>{% include 'components/_bouton_deconnexion.html.twig' with {classe: 'dropdown-item'} only %}</li>
                         </ul>
                     </li>
                 {% else %}

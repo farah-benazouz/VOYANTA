@@ -1,0 +1,83 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ destination.nom }}{% endblock %}
+
+{% block body %}
+    {% set images = destination.images %}
+
+    <section class="container py-4 py-md-5">
+        <nav aria-label="Fil d'Ariane">
+            <ol class="breadcrumb small">
+                <li class="breadcrumb-item"><a href="{{ path('app_destination_index') }}">Destinations</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ destination.nom }}</li>
+            </ol>
+        </nav>
+
+        <div class="row g-4 g-lg-5">
+            <div class="col-lg-7">
+                <img src="{{ image_destination(destination) }}" alt="{{ destination.nom }}" class="w-100 rounded-3 object-fit-cover" style="aspect-ratio: 3 / 2" width="900" height="600">
+                {% if images|length > 1 %}
+                    <div class="row row-cols-3 row-cols-md-4 g-2 mt-1">
+                        {% for image in images|slice(1) %}
+                            <div class="col">
+                                <img src="{{ asset('uploads/destinations/' ~ image) }}" alt="{{ destination.nom }}, photo {{ loop.index + 1 }}" class="w-100 rounded object-fit-cover" style="aspect-ratio: 3 / 2" loading="lazy">
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="col-lg-5">
+                <span class="badge text-bg-dark vy-badge mb-2">{{ destination.categorie ? destination.categorie.label }}</span>
+                <h1 class="h2 mb-1">{{ destination.nom }}</h1>
+                <p class="text-body-secondary mb-3">{{ destination.ville }}, {{ destination.pays }}</p>
+                <p class="mb-3">
+                    {% if destination.noteMoyenne is not null %}
+                        <span class="vy-note"><span aria-hidden="true">★</span> {{ destination.noteMoyenne|number_format(1, ',') }} / 5</span>
+                        <span class="small text-body-secondary">note moyenne des voyageurs</span>
+                    {% else %}
+                        <span class="small text-body-secondary">Pas encore d'avis sur cette destination.</span>
+                    {% endif %}
+                </p>
+                {% if destination.localisation %}
+                    <p class="small mb-3"><strong>Localisation :</strong> {{ destination.localisation }}</p>
+                {% endif %}
+                {% if destination.description %}
+                    <div>{{ destination.description|nl2br }}</div>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+
+    <section class="container pb-5">
+        {% include 'components/_liste_avis.html.twig' with {avis: avis, titre: 'Avis des voyageurs', afficher_offre: true} only %}
+    </section>
+
+    <section class="py-5" style="background: var(--vy-creme-2)" aria-labelledby="titre-offres">
+        <div class="container">
+            <div class="d-flex flex-wrap align-items-end justify-content-between gap-2">
+                <div>
+                    <p class="vy-surtitre mb-1">Départs à venir</p>
+                    <h2 id="titre-offres" class="vy-section-titre">Offres pour {{ destination.nom }}</h2>
+                </div>
+                {% if offres is not empty %}
+                    <a href="{{ path('app_offre_index', {destination: destination.nom}) }}" class="btn btn-contour-or btn-sm mb-4">Rechercher parmi ces offres</a>
+                {% endif %}
+            </div>
+            {% if offres is empty %}
+                {% include 'components/_etat_vide.html.twig' with {
+                    titre: 'Aucune offre réservable pour le moment',
+                    message: 'De nouveaux départs vers ' ~ destination.nom ~ ' seront bientôt proposés.',
+                    lien_url: path('app_offre_index'),
+                    lien_libelle: 'Voir toutes les offres',
+                } only %}
+            {% else %}
+                <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+                    {% for offre in offres %}
+                        <div class="col">{% include 'components/_carte_offre.html.twig' with {offre: offre} only %}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+    </section>
+{% endblock %}

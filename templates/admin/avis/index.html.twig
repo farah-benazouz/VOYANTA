@@ -1,0 +1,72 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Avis{% endblock %}
+
+{% block body %}
+    <p class="vy-surtitre mb-1">Administration</p>
+    <h1 class="h2 vy-section-titre">Modération des avis</h1>
+
+    <ul class="nav nav-pills mb-4">
+        {% for valeur, libelle in {'': 'Tous', attente: 'En attente', approuves: 'Approuvés'} %}
+            <li class="nav-item">
+                <a class="nav-link{{ filtre == valeur ? ' active' }}" href="{{ path('app_admin_avis_index', valeur ? {statut: valeur} : {}) }}"{% if filtre == valeur %} aria-current="page"{% endif %}>{{ libelle }}</a>
+            </li>
+        {% endfor %}
+    </ul>
+
+    {% if pagination.elements is empty %}
+        {% include 'components/_etat_vide.html.twig' with {titre: filtre == 'attente' ? 'Aucun avis en attente' : 'Aucun avis'} only %}
+    {% else %}
+        <p class="small text-body-secondary">{{ pagination.total }} avis</p>
+        <div class="d-grid gap-3">
+            {% for a in pagination.elements %}
+                {% set offre = a.reservation.offreVoyage %}
+                <article class="vy-carte p-3">
+                    <div class="d-flex flex-wrap justify-content-between gap-2 mb-2">
+                        <div>
+                            <strong>{{ a.reservation.voyageur.prenom }} {{ a.reservation.voyageur.nom }}</strong>
+                            <span class="small text-body-secondary">· {{ a.reservation.voyageur.email }}</span>
+                            <div class="small">
+                                <a href="{{ path('app_admin_offre_show', {id: offre.id}) }}">{{ offre.titre }}</a> · {{ offre.destination.nom }}
+                                · réservation <a href="{{ path('app_admin_reservation_show', {id: a.reservation.id}) }}">n°{{ a.reservation.id }}</a>
+                            </div>
+                        </div>
+                        <div class="text-end">
+                            <span class="vy-note" aria-label="{{ a.note }} sur 5">{% for i in 1..5 %}<span aria-hidden="true">{{ i <= a.note ? '★' : '☆' }}</span>{% endfor %}</span>
+                            <div>
+                                {% if a.approuve %}
+                                    <span class="badge text-bg-success">Approuvé</span>
+                                {% else %}
+                                    <span class="badge text-bg-warning">En attente</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    <p class="mb-2">{{ a.commentaire|nl2br }}</p>
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <span class="small text-body-secondary me-auto">Envoyé le {{ a.createdAt|date('d/m/Y à H:i') }}</span>
+                        {% if not a.approuve %}
+                            {% include 'components/_bouton_post.html.twig' with {
+                                action: path('app_admin_avis_approuver', {id: a.id, statut: filtre ?: null}),
+                                jeton_id: 'approuver-avis-' ~ a.id,
+                                libelle: 'Approuver',
+                                classe: 'btn btn-sm btn-success',
+                            } only %}
+                        {% endif %}
+                        {% include 'components/_bouton_post.html.twig' with {
+                            action: path('app_admin_avis_supprimer', {id: a.id, statut: filtre ?: null}),
+                            jeton_id: 'supprimer-avis-' ~ a.id,
+                            libelle: 'Supprimer',
+                            classe: 'btn btn-sm btn-outline-danger',
+                            confirmation: 'Supprimer définitivement cet avis ?',
+                        } only %}
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+        {% include 'components/_pagination.html.twig' with {
+            page: pagination.page, pages: pagination.pages, route: 'app_admin_avis_index',
+            params: filtre ? {statut: filtre} : {},
+        } only %}
+    {% endif %}
+{% endblock %}

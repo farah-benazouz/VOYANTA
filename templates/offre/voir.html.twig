@@ -1,0 +1,66 @@
+{% extends 'base.html.twig' %}
+{% import 'components/_macros.html.twig' as ui %}
+
+{% block title %}{{ offre.titre }}{% endblock %}
+
+{% block body %}
+    {% set destination = offre.destination %}
+    {% set nuits = offre.dateDepart.diff(offre.dateRetour).days %}
+    {% set places = offre.placesDisponibles %}
+
+    <section class="container py-4 py-md-5">
+        <nav aria-label="Fil d'Ariane">
+            <ol class="breadcrumb small">
+                <li class="breadcrumb-item"><a href="{{ path('app_offre_index') }}">Offres</a></li>
+                <li class="breadcrumb-item"><a href="{{ path('app_destination_show', {id: destination.id}) }}">{{ destination.nom }}</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ offre.titre }}</li>
+            </ol>
+        </nav>
+
+        <div class="row g-4 g-lg-5">
+            <div class="col-lg-7">
+                <img src="{{ image_offre(offre) }}" alt="{{ offre.titre }}" class="w-100 rounded-3 object-fit-cover mb-4" style="aspect-ratio: 3 / 2" width="900" height="600">
+                <p class="vy-surtitre mb-1">{{ offre.type }} · {{ destination.ville }}, {{ destination.pays }}</p>
+                <div class="d-flex align-items-start justify-content-between gap-3 mb-3">
+                    <h1 class="h2 mb-0">{{ offre.titre }}</h1>
+                    {% include 'components/_bouton_favori.html.twig' with {offre: offre, classe: 'vy-favori-contour'} only %}
+                </div>
+                <div class="mb-4">{{ offre.description|nl2br }}</div>
+
+                {% include 'components/_liste_avis.html.twig' with {avis: avis, titre: 'Avis des voyageurs sur ' ~ destination.nom, afficher_offre: true} only %}
+            </div>
+
+            <div class="col-lg-5">
+                <aside class="vy-carte p-4 position-sticky" style="top: 6rem" aria-label="Réservation">
+                    <p class="small text-body-secondary mb-0">Prix par voyageur</p>
+                    <p class="vy-prix fs-2 mb-3">{{ ui.prix(offre.prix) }}</p>
+                    <dl class="row small mb-4">
+                        <dt class="col-5">Départ</dt><dd class="col-7">{{ offre.dateDepart|date('d/m/Y') }}</dd>
+                        <dt class="col-5">Retour</dt><dd class="col-7">{{ offre.dateRetour|date('d/m/Y') }}</dd>
+                        <dt class="col-5">Durée</dt><dd class="col-7">{{ nuits + 1 }} jours, {{ nuits }} nuit{{ nuits > 1 ? 's' }}</dd>
+                        <dt class="col-5">Places restantes</dt>
+                        <dd class="col-7">{{ places }}{% if places <= 5 %} <span class="badge text-bg-warning">Dernières places</span>{% endif %}</dd>
+                        {% if destination.noteMoyenne is not null %}
+                            <dt class="col-5">Note de la destination</dt><dd class="col-7">★ {{ destination.noteMoyenne|number_format(1, ',') }} / 5</dd>
+                        {% endif %}
+                    </dl>
+
+                    {% if is_granted('ROLE_VOYAGEUR') and form_reservation %}
+                        {{ form_start(form_reservation, {attr: {novalidate: 'novalidate'}}) }}
+                            {{ form_row(form_reservation.nombreVoyageurs) }}
+                            <p class="small text-body-secondary">Le montant total est calculé à la validation : prix par voyageur × nombre de voyageurs.</p>
+                            <button type="submit" class="btn btn-or btn-lg w-100">Réserver</button>
+                        {{ form_end(form_reservation) }}
+                        <p class="small text-body-secondary text-center mt-2 mb-0">Les places sont garanties au paiement.</p>
+                    {% elseif is_granted('ROLE_ADMIN') %}
+                        <p class="small text-body-secondary mb-2">La réservation est réservée aux comptes voyageurs.</p>
+                        <a href="{{ path('app_admin_offre_show', {id: offre.id}) }}" class="btn btn-outline-secondary w-100">Gérer cette offre</a>
+                    {% else %}
+                        <a href="{{ path('app_offre_reserver', {id: offre.id}) }}" class="btn btn-or btn-lg w-100">Réserver</a>
+                        <p class="small text-body-secondary text-center mt-2 mb-0">Connexion ou inscription demandée avant de réserver.</p>
+                    {% endif %}
+                </aside>
+            </div>
+        </div>
+    </section>
+{% endblock %}

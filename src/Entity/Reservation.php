@@ -154,4 +154,14 @@ class Reservation
 
         return $this;
     }
+
+    /**
+     * Côté inverse uniquement : à appeler quand l'avis est supprimé, pour ne pas garder de référence vers lui.
+     */
+    public function detacherAvis(): static
+    {
+        $this->avis = null;
+
+        return $this;
+    }
 }

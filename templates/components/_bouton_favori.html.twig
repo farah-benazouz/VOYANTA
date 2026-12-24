@@ -1,0 +1,25 @@
+{#
+    Bouton cœur : ajoute ou retire une offre des favoris. Formulaire POST + CSRF, sans JavaScript.
+    Visiteur : lien vers la connexion (retour sur l'offre ensuite). Administrateur : rien.
+    Paramètres : offre, classe (optionnel).
+#}
+{% set classe = 'btn vy-favori ' ~ (classe|default('')) %}
+{% if not is_granted('ROLE_ADMIN') %}
+    {% if is_granted('ROLE_VOYAGEUR') %}
+        {% set favori = est_favori(offre) %}
+        <form method="post" action="{{ path(favori ? 'app_favori_retirer' : 'app_favori_ajouter', {id: offre.id}) }}" class="d-inline m-0 vy-favori-form">
+            <input type="hidden" name="_token" value="{{ csrf_token('favori-' ~ offre.id) }}">
+            <input type="hidden" name="retour" value="{{ app.request.requestUri }}">
+            <button type="submit" class="{{ classe }}{{ favori ? ' actif' }}" aria-pressed="{{ favori ? 'true' : 'false' }}"
+                    title="{{ favori ? 'Retirer de mes favoris' : 'Ajouter à mes favoris' }}">
+                <span aria-hidden="true">{{ favori ? '♥' : '♡' }}</span>
+                <span class="visually-hidden">{{ favori ? 'Retirer « ' ~ offre.titre ~ ' » de mes favoris' : 'Ajouter « ' ~ offre.titre ~ ' » à mes favoris' }}</span>
+            </button>
+        </form>
+    {% else %}
+        <a href="{{ path('app_favori_ajouter', {id: offre.id}) }}" class="{{ classe }} vy-favori-form" title="Connectez-vous pour ajouter aux favoris">
+            <span aria-hidden="true">♡</span>
+            <span class="visually-hidden">Se connecter pour ajouter « {{ offre.titre }} » à mes favoris</span>
+        </a>
+    {% endif %}
+{% endif %}

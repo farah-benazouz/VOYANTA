@@ -1,0 +1,48 @@
+{% extends 'base.html.twig' %}
+{% import 'components/_macros.html.twig' as ui %}
+
+{% block title %}Paiement n°{{ paiement.id }}{% endblock %}
+
+{% block body %}
+    <section class="container py-5">
+        <p class="vy-surtitre mb-1"><a href="{{ path('app_paiement_index') }}">Mes paiements</a></p>
+        <h1 class="h2 vy-section-titre">Paiement n°{{ paiement.id }}</h1>
+
+        <div class="row g-4">
+            <div class="col-lg-7">
+                {% include 'components/_detail_paiement.html.twig' with {paiement: paiement, route_reservation: 'app_reservation_show'} only %}
+            </div>
+            <div class="col-lg-5">
+                <div class="vy-carte p-4 border border-2 border-warning-subtle">
+                    <p class="badge text-bg-warning fs-6 mb-3">Paiement simulé</p>
+                    <p class="small">
+                        Aucun paiement réel n'est effectué et aucune donnée bancaire n'est demandée.
+                        Choisissez le résultat à simuler.
+                    </p>
+                    {% if simulable %}
+                        <p class="mb-3">Montant à régler : <strong>{{ ui.prix(paiement.montant) }}</strong></p>
+                        <div class="d-grid gap-2">
+                            {% include 'components/_bouton_post.html.twig' with {
+                                action: path('app_paiement_succes', {id: paiement.id}),
+                                jeton_id: 'simuler-paiement-' ~ paiement.id,
+                                libelle: 'Simuler un succès',
+                                classe: 'btn btn-success w-100',
+                            } only %}
+                            {% include 'components/_bouton_post.html.twig' with {
+                                action: path('app_paiement_echec', {id: paiement.id}),
+                                jeton_id: 'simuler-paiement-' ~ paiement.id,
+                                libelle: 'Simuler un échec',
+                                classe: 'btn btn-outline-danger w-100',
+                            } only %}
+                        </div>
+                        {% if paiement.statut.value == 'ECHOUE' %}
+                            <p class="small text-body-secondary mt-3 mb-0">La tentative précédente a échoué : vous pouvez réessayer.</p>
+                        {% endif %}
+                    {% else %}
+                        <p class="mb-0">Ce paiement est terminé ({{ paiement.statut.label|lower }}).</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}

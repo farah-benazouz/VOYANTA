@@ -4,23 +4,31 @@ namespace App\Twig;
 
 use App\Entity\Destination;
 use App\Entity\OffreVoyage;
+use App\Entity\Utilisateur;
+use App\Entity\Voyageur;
+use App\Service\FavoriService;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Asset\Packages;
 use Symfony\Component\Routing\RouterInterface;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
 
 /**
- * Fonctions Twig d'affichage, sans logique métier.
+ * Fonctions Twig d'affichage, sans logique métier (les données viennent des services).
  */
 final class VoyantaExtension extends AbstractExtension
 {
     public const DOSSIER_DESTINATIONS = 'uploads/destinations/';
     public const DOSSIER_OFFRES = 'uploads/offres/';
+    public const DOSSIER_PHOTOS = 'uploads/photos/';
     private const IMAGE_REMPLACEMENT = 'images/placeholder.svg';
+    private const AVATAR_REMPLACEMENT = 'images/avatar.svg';
 
     public function __construct(
         private readonly RouterInterface $router,
         private readonly Packages $packages,
+        private readonly Security $security,
+        private readonly FavoriService $favoris,
     ) {
     }
 
@@ -30,7 +38,26 @@ final class VoyantaExtension extends AbstractExtension
             new TwigFunction('route_exists', $this->routeExiste(...)),
             new TwigFunction('image_destination', $this->imageDestination(...)),
             new TwigFunction('image_offre', $this->imageOffre(...)),
+            new TwigFunction('image_profil', $this->imageProfil(...)),
+            new TwigFunction('est_favori', $this->estFavori(...)),
         ];
+    }
+
+    /**
+     * L'offre est-elle dans les favoris du voyageur connecté ? Une seule requête par page.
+     */
+    public function estFavori(OffreVoyage $offre): bool
+    {
+        $utilisateur = $this->security->getUser();
+
+        return $utilisateur instanceof Voyageur && isset($this->favoris->idsOffres($utilisateur)[$offre->getId()]);
+    }
+
+    public function imageProfil(?Utilisateur $utilisateur): string
+    {
+        $photo = $utilisateur?->getPhotoProfil();
+
+        return $this->packages->getUrl($photo !== null ? self::DOSSIER_PHOTOS.$photo : self::AVATAR_REMPLACEMENT);
     }
 
     /**

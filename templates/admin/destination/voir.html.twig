@@ -1,0 +1,78 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}{{ destination.nom }}{% endblock %}
+
+{% block body %}
+    <div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-4">
+        <div>
+            <p class="vy-surtitre mb-1"><a href="{{ path('app_admin_destination_index') }}">Destinations</a></p>
+            <h1 class="h2 vy-section-titre mb-0">{{ destination.nom }}</h1>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{{ path('app_admin_destination_edit', {id: destination.id}) }}" class="btn btn-noir">Modifier</a>
+            {% include 'components/_bouton_post.html.twig' with {
+                action: path('app_admin_destination_delete', {id: destination.id}),
+                jeton_id: 'supprimer-destination-' ~ destination.id,
+                libelle: 'Supprimer',
+                classe: 'btn btn-outline-danger',
+                confirmation: 'Supprimer définitivement la destination « ' ~ destination.nom ~ ' » et ses images ?',
+            } only %}
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="vy-carte p-4">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Ville</dt><dd class="col-sm-8">{{ destination.ville }}</dd>
+                    <dt class="col-sm-4">Pays</dt><dd class="col-sm-8">{{ destination.pays }}</dd>
+                    <dt class="col-sm-4">Catégorie</dt><dd class="col-sm-8">{{ destination.categorie ? destination.categorie.label }}</dd>
+                    <dt class="col-sm-4">Localisation</dt><dd class="col-sm-8">{{ destination.localisation ?: '—' }}</dd>
+                    <dt class="col-sm-4">Note moyenne</dt>
+                    <dd class="col-sm-8">
+                        {{ destination.noteMoyenne is not null ? destination.noteMoyenne|number_format(1, ',') ~ ' / 5' : 'Aucun avis approuvé' }}
+                        <span class="d-block small text-body-secondary">Calculée à partir des avis approuvés.</span>
+                    </dd>
+                    <dt class="col-sm-4">Description</dt><dd class="col-sm-8 mb-0">{{ destination.description ? destination.description|nl2br : '—' }}</dd>
+                </dl>
+            </div>
+
+            <div class="vy-carte p-4 mt-4">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <h2 class="h5 mb-0">Offres ({{ destination.offres|length }})</h2>
+                    <a href="{{ path('app_admin_offre_index', {destination: destination.id}) }}" class="small">Voir dans la liste des offres</a>
+                </div>
+                {% if destination.offres is empty %}
+                    <p class="text-body-secondary mb-0">Aucune offre n'est rattachée à cette destination.</p>
+                {% else %}
+                    <ul class="list-group list-group-flush">
+                        {% for offre in destination.offres %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                <a href="{{ path('app_admin_offre_show', {id: offre.id}) }}">{{ offre.titre }}</a>
+                                {% include 'components/_badge_statut.html.twig' with {statut: offre.statut} only %}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="vy-carte p-4">
+                <h2 class="h5">Images ({{ destination.images|length }})</h2>
+                {% if destination.images is empty %}
+                    <p class="text-body-secondary mb-0">Aucune image. L'image de remplacement est affichée sur le site.</p>
+                {% else %}
+                    <div class="row row-cols-2 g-2">
+                        {% for image in destination.images %}
+                            <div class="col">
+                                <img src="{{ asset('uploads/destinations/' ~ image) }}" alt="{{ destination.nom }}, image {{ loop.index }}" class="w-100 rounded object-fit-cover" style="aspect-ratio: 3 / 2" loading="lazy">
+                                {% if loop.first %}<span class="badge text-bg-dark mt-1">Principale</span>{% endif %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,49 @@
+{#
+    Formulaire d'offre (création et modification).
+    Paramètres : form, offre (optionnel, en modification), libelle_bouton.
+#}
+{{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
+    {{ form_errors(form) }}
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="vy-carte p-4 h-100">
+                <h2 class="h5 mb-3">Informations</h2>
+                {{ form_row(form.titre) }}
+                <div class="row g-md-3">
+                    <div class="col-md-7">{{ form_row(form.destination) }}</div>
+                    <div class="col-md-5">{{ form_row(form.type) }}</div>
+                </div>
+                {{ form_row(form.description) }}
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="vy-carte p-4 mb-4">
+                <h2 class="h5 mb-3">Dates, prix et places</h2>
+                <div class="row g-md-3">
+                    <div class="col-md-6">{{ form_row(form.dateDepart) }}</div>
+                    <div class="col-md-6">{{ form_row(form.dateRetour) }}</div>
+                    <div class="col-md-6">{{ form_row(form.prix) }}</div>
+                    <div class="col-md-6">{{ form_row(form.placesDisponibles) }}</div>
+                </div>
+                {{ form_row(form.disponibilite) }}
+                {% if offre is defined and offre %}
+                    <p class="small text-body-secondary mb-0">Statut : {{ offre.statut.label }}. Il change avec les actions Publier et Archiver.</p>
+                {% else %}
+                    <p class="small text-body-secondary mb-0">L'offre est créée en brouillon. Publiez-la ensuite depuis sa fiche.</p>
+                {% endif %}
+            </div>
+            <div class="vy-carte p-4">
+                <h2 class="h5 mb-3">Image</h2>
+                {% if offre is defined and offre and offre.image %}
+                    <img src="{{ asset('uploads/offres/' ~ offre.image) }}" alt="Image actuelle" class="w-100 rounded object-fit-cover mb-2" style="aspect-ratio: 3 / 2" loading="lazy">
+                {% endif %}
+                {% if form.retirerImage is defined %}{{ form_row(form.retirerImage) }}{% endif %}
+                {{ form_row(form.nouvelleImage) }}
+            </div>
+        </div>
+    </div>
+    <div class="d-flex gap-2 mt-4">
+        <button type="submit" class="btn btn-or">{{ libelle_bouton }}</button>
+        <a href="{{ offre is defined and offre ? path('app_admin_offre_show', {id: offre.id}) : path('app_admin_offre_index') }}" class="btn btn-outline-secondary">Annuler</a>
+    </div>
+{{ form_end(form) }}

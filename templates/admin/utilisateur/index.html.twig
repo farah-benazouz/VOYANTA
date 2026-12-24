@@ -1,0 +1,69 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Utilisateurs{% endblock %}
+
+{% block body %}
+    <p class="vy-surtitre mb-1">Administration</p>
+    <h1 class="h2 vy-section-titre">Utilisateurs</h1>
+
+    <form method="get" class="row g-2 mb-4" role="search" aria-label="Rechercher un utilisateur">
+        <div class="col-sm-4 col-lg-3">
+            <label for="filtre-type" class="form-label small mb-1">Type</label>
+            <select id="filtre-type" name="type" class="form-select">
+                <option value="">Tous</option>
+                {% for valeur, libelle in types %}<option value="{{ valeur }}"{{ type == valeur ? ' selected' }}>{{ libelle }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="col-sm-8 col-lg-5">
+            <label for="filtre-q" class="form-label small mb-1">Recherche</label>
+            <input type="search" id="filtre-q" name="q" value="{{ recherche }}" maxlength="100" class="form-control" placeholder="Nom, prénom ou e-mail">
+        </div>
+        <div class="col-auto d-flex align-items-end gap-2">
+            <button type="submit" class="btn btn-noir">Filtrer</button>
+            {% if type or recherche %}<a href="{{ path('app_admin_utilisateur_index') }}" class="btn btn-outline-secondary">Effacer</a>{% endif %}
+        </div>
+    </form>
+
+    {% if pagination.elements is empty %}
+        {% include 'components/_etat_vide.html.twig' with {
+            titre: type or recherche ? 'Aucun utilisateur ne correspond' : 'Aucun utilisateur',
+            message: type or recherche ? 'Modifiez ou effacez les filtres.' : null,
+        } only %}
+    {% else %}
+        <p class="small text-body-secondary">{{ pagination.total }} utilisateur{{ pagination.total > 1 ? 's' }}</p>
+        <div class="table-responsive vy-carte">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Nom</th>
+                        <th scope="col" class="d-none d-md-table-cell">E-mail</th>
+                        <th scope="col">Type</th>
+                        <th scope="col" class="d-none d-lg-table-cell text-center">Réservations</th>
+                        <th scope="col" class="d-none d-lg-table-cell">Inscription</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ligne in pagination.elements %}
+                        {% set u = ligne[0] %}
+                        {% set admin = u.roles|filter(r => r == 'ROLE_ADMIN') is not empty %}
+                        <tr>
+                            <td>
+                                <a href="{{ path('app_admin_utilisateur_show', {id: u.id}) }}" class="fw-semibold">{{ u.prenom }} {{ u.nom }}</a>
+                                {% if u.id == app.user.id %}<span class="badge text-bg-light border">vous</span>{% endif %}
+                                <div class="small text-body-secondary d-md-none">{{ u.email }}</div>
+                            </td>
+                            <td class="d-none d-md-table-cell">{{ u.email }}</td>
+                            <td><span class="badge {{ admin ? 'text-bg-dark' : 'text-bg-secondary' }}">{{ admin ? 'Administrateur' : 'Voyageur' }}</span></td>
+                            <td class="d-none d-lg-table-cell text-center">{{ admin ? '—' : ligne.nbReservations }}</td>
+                            <td class="d-none d-lg-table-cell">{{ u.dateInscription|date('d/m/Y') }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include 'components/_pagination.html.twig' with {
+            page: pagination.page, pages: pagination.pages, route: 'app_admin_utilisateur_index',
+            params: {type: type, q: recherche ?: null}|filter(v => v is not null),
+        } only %}
+    {% endif %}
+{% endblock %}

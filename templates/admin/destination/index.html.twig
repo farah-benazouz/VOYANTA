@@ -1,0 +1,73 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Destinations{% endblock %}
+
+{% block body %}
+    <div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-3">
+        <div>
+            <p class="vy-surtitre mb-1">Administration</p>
+            <h1 class="h2 vy-section-titre mb-0">Destinations</h1>
+        </div>
+        <a href="{{ path('app_admin_destination_new') }}" class="btn btn-or">Nouvelle destination</a>
+    </div>
+
+    <form method="get" class="row g-2 mb-4" role="search" aria-label="Rechercher une destination">
+        <div class="col-sm-8 col-lg-6">
+            <label for="q" class="visually-hidden">Rechercher</label>
+            <input type="search" id="q" name="q" value="{{ recherche }}" maxlength="100" class="form-control" placeholder="Nom, ville ou pays…">
+        </div>
+        <div class="col-auto d-flex gap-2">
+            <button type="submit" class="btn btn-noir">Rechercher</button>
+            {% if recherche %}<a href="{{ path('app_admin_destination_index') }}" class="btn btn-outline-secondary">Effacer</a>{% endif %}
+        </div>
+    </form>
+
+    {% if pagination.elements is empty %}
+        {% include 'components/_etat_vide.html.twig' with {
+            titre: recherche ? 'Aucune destination ne correspond à « ' ~ recherche ~ ' »' : 'Aucune destination',
+            message: recherche ? 'Essayez un autre nom, une autre ville ou un autre pays.' : 'Créez la première destination du catalogue.',
+            lien_url: recherche ? null : path('app_admin_destination_new'),
+            lien_libelle: 'Nouvelle destination',
+        } only %}
+    {% else %}
+        <p class="small text-body-secondary">{{ pagination.total }} destination{{ pagination.total > 1 ? 's' }}</p>
+        <div class="table-responsive vy-carte">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Destination</th>
+                        <th scope="col" class="d-none d-md-table-cell">Catégorie</th>
+                        <th scope="col" class="text-center">Offres</th>
+                        <th scope="col" class="d-none d-sm-table-cell text-center">Note</th>
+                        <th scope="col" class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for destination in pagination.elements %}
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <img src="{{ image_destination(destination) }}" alt="" width="56" height="40" class="rounded object-fit-cover d-none d-sm-block" loading="lazy">
+                                    <div>
+                                        <a href="{{ path('app_admin_destination_show', {id: destination.id}) }}" class="fw-semibold text-reset">{{ destination.nom }}</a>
+                                        <div class="small text-body-secondary">{{ destination.ville }}, {{ destination.pays }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="d-none d-md-table-cell">{{ destination.categorie ? destination.categorie.label }}</td>
+                            <td class="text-center">{{ destination.offres|length }}</td>
+                            <td class="d-none d-sm-table-cell text-center">{{ destination.noteMoyenne is not null ? destination.noteMoyenne|number_format(1, ',') ~ ' / 5' : '—' }}</td>
+                            <td class="text-end text-nowrap">
+                                <a href="{{ path('app_admin_destination_edit', {id: destination.id}) }}" class="btn btn-sm btn-outline-secondary">Modifier</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include 'components/_pagination.html.twig' with {
+            page: pagination.page, pages: pagination.pages,
+            route: 'app_admin_destination_index', params: recherche ? {q: recherche} : {},
+        } only %}
+    {% endif %}
+{% endblock %}

@@ -7,6 +7,10 @@
 # Put parameters here that don't need to change on each machine where the app is deployed
 # https://symfony.com/doc/current/best_practices.html#use-parameters-for-application-configuration
 parameters:
+    # Dossier des fichiers envoyés (sous-dossiers photos, destinations, offres).
+    app.dossier_uploads: '%kernel.project_dir%/public/uploads'
+    # Un voyageur peut annuler une réservation confirmée jusqu'à ce nombre de jours avant le départ.
+    app.annulation.delai_jours: 3
 
 services:
     # default configuration for services in *this* file
@@ -21,3 +25,8 @@ services:
 
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
+
+when@test:
+    parameters:
+        # Les tests n'écrivent jamais dans public/uploads.
+        app.dossier_uploads: '%kernel.project_dir%/var/test-uploads'

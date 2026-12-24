@@ -4,6 +4,8 @@ namespace App\Entity;
 
 use App\Enum\ModePaiement;
 use App\Enum\StatutPaiement;
+use App\Enum\StatutReservation;
+use App\Service\Montant;
 use App\Repository\PaiementRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -131,6 +133,21 @@ class Paiement
         }
 
         return $this;
+    }
+
+    /**
+     * Montant remboursé : somme des réservations annulées encore rattachées au paiement.
+     * Seule une réservation confirmée (donc payée) garde son lien avec le paiement après annulation.
+     */
+    public function getMontantRembourse(): string
+    {
+        if ($this->statut !== StatutPaiement::PAYE && $this->statut !== StatutPaiement::REMBOURSE) {
+            return '0.00';
+        }
+
+        return Montant::somme($this->reservations
+            ->filter(static fn (Reservation $r): bool => $r->getStatut() === StatutReservation::ANNULEE)
+            ->map(static fn (Reservation $r): ?string => $r->getMontantTotal()));
     }
 
     /**

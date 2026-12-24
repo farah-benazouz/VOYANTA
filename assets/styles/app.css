@@ -318,6 +318,13 @@ h1, h2, h3, h4, .h1, .h2, .h3, .h4, .vy-titre, .navbar-brand {
 .vy-footer a:hover {
     color: var(--vy-or);
 }
+.vy-footer .vy-lien-footer {
+    color: rgba(255, 255, 255, 0.85);
+    font-size: inherit;
+}
+.vy-footer .vy-lien-footer:hover {
+    color: var(--vy-or);
+}
 .vy-footer .disabled {
     color: rgba(255, 255, 255, 0.5);
 }
@@ -369,4 +376,35 @@ h1, h2, h3, h4, .h1, .h2, .h3, .h4, .vy-titre, .navbar-brand {
 .form-select:focus {
     border-color: var(--vy-or);
     box-shadow: 0 0 0 0.25rem rgba(212, 175, 55, 0.35);
+}
+
+/* Bouton favori (cœur) : formulaire POST, utilisable sans JavaScript. */
+.vy-favori-zone {
+    z-index: 3; /* au-dessus du lien étendu (.stretched-link) de la carte */
+}
+.vy-favori {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.92);
+    color: var(--vy-noir, #0b0b0c);
+    font-size: 1.35rem;
+    line-height: 1;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+}
+.vy-favori:hover,
+.vy-favori:focus-visible {
+    background: #fff;
+    color: #c0392b;
+}
+.vy-favori.actif {
+    color: #c0392b;
+}
+.vy-favori-contour {
+    border: 1px solid rgba(0, 0, 0, 0.15);
+    box-shadow: none;
 }

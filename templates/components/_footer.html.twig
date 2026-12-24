@@ -20,7 +20,7 @@
                 <ul class="list-unstyled small d-grid gap-1">
                     {% if app.user %}
                         <li>{{ ui.nav_link('app_profil', 'Mon profil', 'link-footer') }}</li>
-                        <li>{{ ui.nav_link('app_logout', 'Déconnexion', 'link-footer') }}</li>
+                        <li>{% include 'components/_bouton_deconnexion.html.twig' with {classe: 'btn btn-link p-0 small text-decoration-none vy-lien-footer'} only %}</li>
                     {% else %}
                         <li>{{ ui.nav_link('app_login', 'Connexion', 'link-footer') }}</li>
                         <li>{{ ui.nav_link('app_register', 'Créer un compte', 'link-footer') }}</li>

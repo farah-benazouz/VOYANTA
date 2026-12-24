@@ -1,0 +1,14 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Paiement n°{{ paiement.id }}{% endblock %}
+
+{% block body %}
+    <p class="vy-surtitre mb-1"><a href="{{ path('app_admin_paiement_index') }}">Paiements</a></p>
+    <h1 class="h2 vy-section-titre">Paiement n°{{ paiement.id }}</h1>
+    <p class="small text-body-secondary">
+        Paiement simulé{% if paiement.voyageur %} de {{ paiement.voyageur.prenom }} {{ paiement.voyageur.nom }} ({{ paiement.voyageur.email }}){% endif %}. Consultation seule.
+    </p>
+    <div style="max-width: 48rem">
+        {% include 'components/_detail_paiement.html.twig' with {paiement: paiement, route_reservation: 'app_admin_reservation_show'} only %}
+    </div>
+{% endblock %}

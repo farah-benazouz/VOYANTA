@@ -1,0 +1,35 @@
+{% extends 'base.html.twig' %}
+{% import 'components/_macros.html.twig' as ui %}
+
+{% block title %}Mon espace{% endblock %}
+
+{% block body %}
+    <section class="container py-5">
+        <p class="vy-surtitre mb-1">Mon espace voyageur</p>
+        <h1 class="h2 vy-section-titre">Bonjour {{ app.user.prenom }}</h1>
+
+        <div class="row row-cols-1 row-cols-md-3 g-3">
+            <div class="col">
+                <div class="vy-carte p-4 h-100">
+                    <h2 class="h5">Mes réservations</h2>
+                    <p class="vy-prix fs-2 mb-2">{{ app.user.reservations|length }}</p>
+                    {{ ui.nav_link('app_reservation_index', 'Voir mes réservations', 'btn btn-sm btn-contour-or') }}
+                </div>
+            </div>
+            <div class="col">
+                <div class="vy-carte p-4 h-100">
+                    <h2 class="h5">Mes favoris</h2>
+                    <p class="vy-prix fs-2 mb-2">{{ app.user.favoris|length }}</p>
+                    {{ ui.nav_link('app_favori_index', 'Voir mes favoris', 'btn btn-sm btn-contour-or') }}
+                </div>
+            </div>
+            <div class="col">
+                <div class="vy-carte p-4 h-100">
+                    <h2 class="h5">Mon profil</h2>
+                    <p class="text-body-secondary small">Coordonnées, photo, préférences et budget.</p>
+                    <a href="{{ path('app_profil') }}" class="btn btn-sm btn-noir">Modifier mon profil</a>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}

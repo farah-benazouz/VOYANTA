@@ -1,0 +1,9 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Modifier {{ offre.titre }}{% endblock %}
+
+{% block body %}
+    <p class="vy-surtitre mb-1"><a href="{{ path('app_admin_offre_index') }}">Offres</a></p>
+    <h1 class="h2 vy-section-titre">Modifier « {{ offre.titre }} »</h1>
+    {% include 'admin/offre/_form.html.twig' with {form: form, offre: offre, libelle_bouton: 'Enregistrer'} only %}
+{% endblock %}

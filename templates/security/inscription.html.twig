@@ -1,0 +1,34 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Créer un compte{% endblock %}
+
+{% block body %}
+    <section class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-md-9 col-lg-7">
+                <div class="vy-carte p-4 p-md-5">
+                    <p class="vy-surtitre mb-1">Rejoignez Voyanta</p>
+                    <h1 class="h2 mb-4">Créer un compte voyageur</h1>
+
+                    {{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
+                        <div class="row g-md-3">
+                            <div class="col-md-6">{{ form_row(form.prenom) }}</div>
+                            <div class="col-md-6">{{ form_row(form.nom) }}</div>
+                        </div>
+                        {{ form_row(form.email) }}
+                        <div class="row g-md-3">
+                            <div class="col-md-6">{{ form_row(form.motDePasseEnClair.first) }}</div>
+                            <div class="col-md-6">{{ form_row(form.motDePasseEnClair.second) }}</div>
+                        </div>
+                        {{ form_errors(form.motDePasseEnClair) }}
+                        <button type="submit" class="btn btn-noir w-100 py-2 mt-2">Créer mon compte</button>
+                    {{ form_end(form) }}
+
+                    <p class="text-center small mt-4 mb-0">
+                        Déjà inscrit ? <a href="{{ path('app_login') }}">Se connecter</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}

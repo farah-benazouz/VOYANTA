@@ -1,0 +1,58 @@
+{#
+    Formulaire de destination (création et modification).
+    Paramètres : form, destination (optionnel, en modification), libelle_bouton.
+#}
+{{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
+    {{ form_errors(form) }}
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="vy-carte p-4 h-100">
+                <h2 class="h5 mb-3">Informations</h2>
+                {{ form_row(form.nom) }}
+                <div class="row g-md-3">
+                    <div class="col-md-6">{{ form_row(form.ville) }}</div>
+                    <div class="col-md-6">{{ form_row(form.pays) }}</div>
+                </div>
+                {{ form_row(form.categorie) }}
+                {{ form_row(form.localisation) }}
+                {{ form_row(form.description) }}
+                {% if destination is defined and destination %}
+                    <p class="small text-body-secondary mb-0">
+                        Note moyenne : <strong>{{ destination.noteMoyenne is not null ? destination.noteMoyenne|number_format(1, ',') ~ ' / 5' : 'aucun avis approuvé' }}</strong>
+                        (calculée à partir des avis approuvés, non modifiable).
+                    </p>
+                {% endif %}
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="vy-carte p-4 h-100">
+                <h2 class="h5 mb-3">Images</h2>
+                {% if form.imagesARetirer is defined %}
+                    <fieldset class="mb-3">
+                        <legend class="form-label fs-6">{{ form.imagesARetirer.vars.label }}</legend>
+                        <div class="row row-cols-2 g-2">
+                            {% for choix in form.imagesARetirer %}
+                                <div class="col">
+                                    <label class="d-block border rounded p-1 bg-white" for="{{ choix.vars.id }}">
+                                        <img src="{{ asset('uploads/destinations/' ~ choix.vars.value) }}" alt="Image {{ loop.index }}" class="w-100 rounded object-fit-cover" style="aspect-ratio: 3 / 2" loading="lazy">
+                                        <span class="form-check mt-1 mb-0 small">
+                                            {{ form_widget(choix, {label: false}) }}
+                                            <span class="form-check-label">Retirer{{ loop.first ? ' (image principale)' }}</span>
+                                        </span>
+                                    </label>
+                                </div>
+                            {% endfor %}
+                        </div>
+                        <div class="form-text">{{ form.imagesARetirer.vars.help }}</div>
+                        {{ form_errors(form.imagesARetirer) }}
+                    </fieldset>
+                {% endif %}
+                {{ form_row(form.nouvellesImages) }}
+            </div>
+        </div>
+    </div>
+    <div class="d-flex gap-2 mt-4">
+        <button type="submit" class="btn btn-or">{{ libelle_bouton }}</button>
+        <a href="{{ destination is defined and destination ? path('app_admin_destination_show', {id: destination.id}) : path('app_admin_destination_index') }}" class="btn btn-outline-secondary">Annuler</a>
+    </div>
+{{ form_end(form) }}
