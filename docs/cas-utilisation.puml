@@ -1,0 +1,89 @@
+@startuml cas-utilisation
+' Diagramme de cas d'utilisation de Voyanta, établi à partir des routes et des contrôleurs (src/Controller).
+' Le Voyageur et l'Administrateur héritent des cas du Visiteur. Il n'existe qu'un seul cas « S'authentifier ».
+
+title Voyanta - Diagramme de cas d'utilisation
+
+left to right direction
+skinparam packageStyle rectangle
+
+actor Visiteur
+actor Voyageur
+actor Administrateur
+
+Visiteur <|-- Voyageur
+Visiteur <|-- Administrateur
+
+rectangle "Voyanta" {
+  usecase "Consulter les destinations" as UC_Destinations
+  usecase "Rechercher et filtrer les offres" as UC_Rechercher
+  usecase "Consulter une offre et ses avis" as UC_Offre
+  usecase "S'inscrire" as UC_Inscrire
+  usecase "S'authentifier" as UC_Auth
+
+  usecase "Gérer son profil" as UC_Profil
+  usecase "Réserver une offre" as UC_Reserver
+  usecase "Consulter ses réservations" as UC_MesReservations
+  usecase "Payer des réservations\n(paiement simulé)" as UC_Payer
+  usecase "Annuler une réservation" as UC_AnnulerVoyageur
+  usecase "Gérer ses favoris" as UC_Favoris
+  usecase "Donner ou modifier un avis" as UC_Avis
+
+  usecase "Consulter le tableau de bord" as UC_Dashboard
+  usecase "Gérer les destinations" as UC_GererDestinations
+  usecase "Gérer les offres\n(publier, archiver)" as UC_GererOffres
+  usecase "Gérer les réservations\n(annuler)" as UC_GererReservations
+  usecase "Consulter les paiements" as UC_Paiements
+  usecase "Modérer les avis" as UC_Moderer
+  usecase "Gérer les utilisateurs" as UC_Utilisateurs
+}
+
+Visiteur --> UC_Destinations
+Visiteur --> UC_Rechercher
+Visiteur --> UC_Offre
+Visiteur --> UC_Inscrire
+Visiteur --> UC_Auth
+
+Voyageur --> UC_Profil
+Voyageur --> UC_Reserver
+Voyageur --> UC_MesReservations
+Voyageur --> UC_Payer
+Voyageur --> UC_AnnulerVoyageur
+Voyageur --> UC_Favoris
+Voyageur --> UC_Avis
+
+Administrateur --> UC_Profil
+Administrateur --> UC_Dashboard
+Administrateur --> UC_GererDestinations
+Administrateur --> UC_GererOffres
+Administrateur --> UC_GererReservations
+Administrateur --> UC_Paiements
+Administrateur --> UC_Moderer
+Administrateur --> UC_Utilisateurs
+
+UC_Profil ..> UC_Auth : <<include>>
+UC_Reserver ..> UC_Auth : <<include>>
+UC_MesReservations ..> UC_Auth : <<include>>
+UC_Payer ..> UC_Auth : <<include>>
+UC_AnnulerVoyageur ..> UC_Auth : <<include>>
+UC_Favoris ..> UC_Auth : <<include>>
+UC_Avis ..> UC_Auth : <<include>>
+UC_Dashboard ..> UC_Auth : <<include>>
+UC_GererDestinations ..> UC_Auth : <<include>>
+UC_GererOffres ..> UC_Auth : <<include>>
+UC_GererReservations ..> UC_Auth : <<include>>
+UC_Paiements ..> UC_Auth : <<include>>
+UC_Moderer ..> UC_Auth : <<include>>
+UC_Utilisateurs ..> UC_Auth : <<include>>
+
+note right of UC_AnnulerVoyageur
+  Réservation confirmée : jusqu'à 3 jours
+  avant le départ (paramètre configurable).
+end note
+
+note right of UC_Avis
+  Réservation confirmée et voyage terminé ;
+  un seul avis par réservation.
+end note
+
+@enduml

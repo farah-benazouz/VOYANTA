@@ -27,7 +27,7 @@
             {% set payables = reservations|filter(r => r.statut.value == 'EN_ATTENTE') %}
             <form method="post" action="{{ path('app_paiement_new') }}">
                 <input type="hidden" name="_token" value="{{ csrf_token('payer-reservations') }}">
-                <div class="table-responsive vy-carte">
+                <div class="table-responsive position-relative vy-carte">
                     <table class="table align-middle mb-0">
                         <thead>
                             <tr>

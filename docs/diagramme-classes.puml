@@ -1,0 +1,164 @@
+@startuml diagramme-classes
+' Diagramme de classes de Voyanta, établi à partir des entités Doctrine (src/Entity) et des énumérations (src/Enum).
+' Héritage Doctrine SINGLE_TABLE : table « utilisateur », colonne discriminante « type » (voyageur, administrateur).
+
+title Voyanta - Diagramme de classes
+
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+hide empty members
+
+abstract class Utilisateur {
+  - id : int
+  - nom : string
+  - prenom : string
+  - email : string {unique}
+  - motDePasse : string <<haché>>
+  - telephone : string [0..1]
+  - photoProfil : string [0..1]
+  - role : Role
+  - dateInscription : DateTimeImmutable
+  - createdAt : DateTimeImmutable
+  - updatedAt : DateTimeImmutable
+  + getRoles() : string[]
+}
+
+class Voyageur {
+  - preferences : string [0..1]
+  - budgetMax : decimal(10,2) [0..1]
+}
+
+class Administrateur {
+  - poste : string [0..1]
+}
+
+class Destination {
+  - id : int
+  - nom : string
+  - ville : string
+  - pays : string
+  - categorie : CategorieDestination
+  - images : string[]
+  - localisation : string [0..1]
+  - description : string [0..1]
+  - noteMoyenne : float [0..1]
+}
+
+class OffreVoyage {
+  - id : int
+  - titre : string
+  - type : string
+  - description : string
+  - prix : decimal(10,2)
+  - dateDepart : date
+  - dateRetour : date
+  - placesDisponibles : int
+  - disponibilite : bool
+  - statut : StatutOffre
+  - image : string [0..1]
+  + estReservable() : bool
+  + estPubliable() : bool
+  + aUnDepartFutur() : bool
+}
+
+class Reservation {
+  - id : int
+  - dateReservation : DateTimeImmutable
+  - nombreVoyageurs : int
+  - montantTotal : decimal(10,2)
+  - statut : StatutReservation
+  + detacherAvis() : Reservation
+}
+
+class Paiement {
+  - id : int
+  - montant : decimal(10,2)
+  - modePaiement : ModePaiement
+  - statut : StatutPaiement
+  - datePaiement : DateTimeImmutable [0..1]
+  + getMontantRembourse() : string
+  + getVoyageur() : Voyageur [0..1]
+}
+
+class Avis {
+  - id : int
+  - note : int {1..5}
+  - commentaire : string
+  - approuve : bool
+  - createdAt : DateTimeImmutable
+}
+
+class Favori {
+  - id : int
+  - dateAjout : DateTimeImmutable
+}
+
+enum Role {
+  VISITEUR
+  VOYAGEUR
+  ADMINISTRATEUR
+}
+
+enum CategorieDestination {
+  PLAGE
+  MONTAGNE
+  VILLE
+  CULTURE
+  NATURE
+  AVENTURE
+}
+
+enum StatutOffre {
+  BROUILLON
+  PUBLIEE
+  ARCHIVEE
+}
+
+enum StatutReservation {
+  EN_ATTENTE
+  CONFIRMEE
+  ANNULEE
+}
+
+enum StatutPaiement {
+  EN_ATTENTE
+  PAYE
+  ECHOUE
+  REMBOURSE
+}
+
+enum ModePaiement {
+  CARTE
+  PAYPAL
+  VIREMENT
+}
+
+Utilisateur <|-- Voyageur
+Utilisateur <|-- Administrateur
+
+Destination "1" -- "0..*" OffreVoyage : propose >
+OffreVoyage "1" -- "0..*" Reservation : concerne <
+Voyageur "1" -- "0..*" Reservation : effectue >
+Paiement "0..1" -- "1..*" Reservation : couvre >
+Reservation "1" -- "0..1" Avis : reçoit >
+Voyageur "1" -- "0..*" Favori : ajoute >
+OffreVoyage "1" -- "0..*" Favori : figure dans <
+
+Utilisateur ..> Role
+Destination ..> CategorieDestination
+OffreVoyage ..> StatutOffre
+Reservation ..> StatutReservation
+Paiement ..> StatutPaiement
+Paiement ..> ModePaiement
+
+note bottom of Favori
+  Un seul favori par couple
+  (voyageur, offre).
+end note
+
+note bottom of Paiement
+  Toutes les réservations d'un paiement
+  appartiennent au même voyageur.
+end note
+
+@enduml

@@ -18,7 +18,8 @@
             reservations: {libelle: 'Réservations', valeur: i.reservations, detail: null, lien: path('app_admin_reservation_index')},
             montant: {libelle: 'Montant confirmé', valeur: ui.prix(i.montant_confirme), detail: 'réservations confirmées', lien: path('app_admin_reservation_index', {statut: 'CONFIRMEE'})},
         } %}
-            <div class="col">
+            {# Sur mobile, le montant prend toute la largeur pour ne pas être coupé. #}
+            <div class="{{ cle == 'montant' ? 'col-12 col-sm-6' : 'col' }}">
                 <a href="{{ carte.lien }}" class="vy-carte p-3 p-md-4 h-100 d-block text-reset text-decoration-none" data-indicateur="{{ cle }}">
                     <p class="text-body-secondary small mb-1">{{ carte.libelle }}</p>
                     <p class="vy-prix fs-3 mb-0 text-nowrap">{{ carte.valeur }}</p>
@@ -105,7 +106,7 @@
                         <h2 id="titre-dernieres" class="h5 mb-0">Dernières réservations</h2>
                         <a href="{{ path('app_admin_reservation_index') }}" class="small">Tout voir</a>
                     </div>
-                    <div class="table-responsive">
+                    <div class="table-responsive position-relative">
                         <table class="table table-sm align-middle mb-0" data-tableau="dernieres">
                             <tbody>
                                 {% for r in dernieres %}

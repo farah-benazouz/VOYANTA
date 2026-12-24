@@ -194,10 +194,10 @@ final class ReservationService
      */
     private function annulerConfirmee(Reservation $reservation, ?Paiement $paiement): ResultatAnnulation
     {
+        // Ordre des verrous : réservations du paiement, puis offre.
+        $reservationsDuPaiement = $paiement !== null ? $this->reservations->findPourPaiement($paiement) : [];
         $offre = $reservation->getOffreVoyage();
         $this->transaction->verrouiller($offre);
-
-        $reservationsDuPaiement = $paiement !== null ? $this->reservations->findPourPaiement($paiement) : [];
         $autreConfirmee = array_filter(
             $reservationsDuPaiement,
             static fn (Reservation $r): bool => $r !== $reservation && $r->getStatut() === StatutReservation::CONFIRMEE,

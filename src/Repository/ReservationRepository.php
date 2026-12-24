@@ -8,6 +8,7 @@ use App\Entity\Voyageur;
 use App\Enum\StatutReservation;
 use App\Service\Montant;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\Query;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
@@ -90,20 +91,22 @@ class ReservationRepository extends ServiceEntityRepository
     }
 
     /**
-     * Réservations rattachées à un paiement, relues en base (état à jour dans une transaction), par id croissant.
+     * Réservations rattachées à un paiement, verrouillées (SELECT ... FOR UPDATE) et relues en base, par id croissant.
+     *
+     * La lecture verrouillante voit le dernier état validé, même si la transaction a déjà lu ces lignes avant
+     * d'attendre un verrou. Aucune jointure : l'offre, déjà verrouillée par l'appelant, n'est pas relue ici.
+     * À appeler uniquement dans une transaction (Doctrine refuse un verrou pessimiste hors transaction).
      *
      * @return list<Reservation>
      */
     public function findPourPaiement(Paiement $paiement): array
     {
         return $this->createQueryBuilder('r')
-            ->addSelect('o', 'a')
-            ->innerJoin('r.offreVoyage', 'o')
-            ->leftJoin('r.avis', 'a')
             ->andWhere('r.paiement = :paiement')
             ->setParameter('paiement', $paiement)
             ->orderBy('r.id', 'ASC')
             ->getQuery()
+            ->setLockMode(LockMode::PESSIMISTIC_WRITE)
             ->setHint(Query::HINT_REFRESH, true)
             ->getResult();
     }
